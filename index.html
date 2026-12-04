@@ -1,0 +1,4232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>数电实验保姆级通关指南 · 实验十一（简易数字计时器）& 实验十二（555定时器）</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-muted: #64748b;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --accent: #059669;
+    --accent-soft: #ecfdf5;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --danger-border: #fecaca;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --font-serif: "Times New Roman", "Songti SC", "SimSun", serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body {
+    margin: 0;
+    padding: 0 0 72px 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Top Hero & Sticky Nav */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1e3a8a 100%);
+    color: #fff;
+    padding: 20px 16px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 0 14px;
+  }
+  .hero-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .badge-dark { background: rgba(255,255,255,0.14); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.18); }
+  .badge-green { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(20px, 5vw, 28px);
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .hero p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .nav-scroll {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 8px 12px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-scroll::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    flex: 0 0 auto;
+    text-decoration: none;
+    color: var(--ink-2);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  /* Module Cards */
+  .module-section {
+    margin-top: 20px;
+    scroll-margin-top: 64px;
+  }
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 18px 16px;
+    overflow: hidden;
+  }
+  @media (min-width: 768px) {
+    .module-card { padding: 26px 28px; }
+  }
+  .module-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--surface-alt);
+  }
+  .module-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    padding: 2px 9px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+  }
+  .module-title {
+    margin: 0;
+    font-size: clamp(18px, 4.4vw, 23px);
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.32;
+  }
+  .module-sub {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .sub-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 22px 0 12px;
+  }
+  .sub-heading:first-of-type { margin-top: 4px; }
+  .sub-heading::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    border-radius: 3px;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+
+  /* Segmented Control / Tabs */
+  .seg-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 11px;
+    margin-bottom: 12px;
+  }
+  .seg-btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .seg-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+  }
+  .seg-btn.active-physical {
+    background: #0f172a;
+    color: #38bdf8;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+  }
+
+  /* Dual-Mode Schematic Frame */
+  .circuit-panel {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .circuit-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .circuit-mode-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .circuit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: #1e40af; border-color: #1e40af; }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { background: #047857; border-color: #047857; }
+  .btn-sm { min-height: 34px; padding: 4px 10px; font-size: 12.5px; }
+
+  .svg-viewport {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    padding: 8px;
+    cursor: zoom-in;
+    position: relative;
+  }
+  .svg-viewport svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 560px;
+    margin: 0 auto;
+    background: #ffffff;
+  }
+  .svg-viewport.compact-svg svg {
+    min-width: 460px;
+    max-width: 760px;
+  }
+  .svg-hint-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 7px 12px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border-soft);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Module 1: IC Pin Finder */
+  .pin-finder-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    padding: 14px;
+  }
+  .ic-stage {
+    background: #ffffff;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ic-stage svg {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    min-width: 330px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .pin-hit { cursor: pointer; transition: opacity 0.15s; }
+  .pin-hit:hover { opacity: 0.85; }
+  .pin-detail-card {
+    margin-top: 12px;
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow-sm);
+  }
+  .pin-detail-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pin-num-pill {
+    background: var(--primary);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 14px;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .pin-name-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .pin-Plain-desc {
+    margin: 4px 0 8px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .pin-where-box {
+    background: var(--primary-soft);
+    border-left: 4px solid var(--primary);
+    padding: 8px 11px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+
+  /* Component Guide Grid */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  @media (min-width: 720px) {
+    .comp-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .comp-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #fff;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .comp-card svg {
+    width: 100%;
+    max-width: 220px;
+    height: 135px;
+    margin-bottom: 8px;
+  }
+  .comp-card h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .comp-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  /* 3 Iron Rules */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (min-width: 720px) {
+    .rules-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .rule-card {
+    background: var(--danger-soft);
+    border: 1.5px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+  .rule-card strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #991b1b;
+    font-size: 14.5px;
+    margin-bottom: 4px;
+  }
+  .rule-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #7f1d1d;
+    line-height: 1.5;
+  }
+
+  /* Module 2: Dual 7-Segment Counter Simulator */
+  .sim-box {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin: 14px 0 18px;
+    border: 1px solid #334155;
+  }
+  .sim-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .seven-seg-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px 10px;
+    background: #020617;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .digit-wrap {
+    text-align: center;
+  }
+  .digit-label {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+  }
+  .bcd-bits {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.1);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .transient-banner {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: 13px;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .transient-banner.flash {
+    background: rgba(245, 158, 11, 0.24);
+    border-color: #f59e0b;
+    color: #fef3c7;
+    font-weight: 700;
+  }
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sim-controls .btn { flex: 1 1 auto; }
+
+  /* 9-Step Checklist */
+  .checklist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .progress-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid #a7f3d0;
+  }
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 13px;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    user-select: none;
+  }
+  .check-item:hover { border-color: #94a3b8; }
+  .check-item.done {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .check-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .check-item-body { flex: 1; font-size: 14px; color: var(--ink); }
+  .check-item.done .check-item-body { color: #166534; text-decoration: line-through; text-decoration-color: rgba(22,101,52,0.45); }
+  .step-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #1e293b;
+    padding: 1px 7px;
+    border-radius: 5px;
+    margin-right: 6px;
+  }
+  .wire-count-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+  .step-sublist {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 13.4px;
+    line-height: 1.62;
+    color: var(--ink-2);
+  }
+  .step-sublist li { margin-bottom: 3px; }
+  .check-item.done .step-sublist { color: #166534; }
+  .primer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 12px 0 6px;
+  }
+  @media (min-width: 720px) {
+    .primer-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .primer-card {
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .primer-card h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .primer-card p {
+    margin: 0;
+    font-size: 13.3px;
+    color: var(--ink-2);
+    line-height: 1.58;
+  }
+  .trouble-card {
+    margin-top: 14px;
+    background: #fff7ed;
+    border: 1.5px solid #fdba74;
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .trouble-card h4 {
+    margin: 0 0 8px;
+    font-size: 14.5px;
+    color: #9a3412;
+  }
+  .trouble-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.3px;
+    color: #7c2d12;
+    line-height: 1.6;
+  }
+  .trouble-list li { margin-bottom: 4px; }
+  .one-wire-card {
+    margin-top: 14px;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 2px solid #f59e0b;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .one-wire-card h4 {
+    margin: 0 0 6px;
+    color: #92400e;
+    font-size: 15.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .one-wire-card p {
+    margin: 0;
+    color: #78350f;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Module 3: Skeuomorphic 555 Lab Box */
+  .lab555-bench {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid #334155;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    color: #f8fafc;
+    margin: 14px 0;
+  }
+  .bench-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (min-width: 680px) {
+    .bench-grid { grid-template-columns: 1.3fr 1fr; }
+  }
+  .switches-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .sw-unit {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .sw-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-bottom: 2px;
+  }
+  .sw-pin {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+  }
+  .toggle-lever {
+    width: 54px;
+    height: 86px;
+    margin: 0 auto 8px;
+    background: #020617;
+    border: 2px solid #475569;
+    border-radius: 28px;
+    position: relative;
+    cursor: pointer;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: #64748b;
+    transition: border-color 0.18s;
+  }
+  .toggle-lever.on { border-color: #22c55e; }
+  .toggle-knob {
+    position: absolute;
+    left: 5px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.55);
+    transition: top 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s;
+    top: 37px; /* 0 at bottom */
+  }
+  .toggle-lever.on .toggle-knob {
+    top: 5px; /* 1 at top */
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  }
+  .sw-val-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: #334155;
+    color: #cbd5e1;
+  }
+  .sw-unit.is-high .sw-val-badge {
+    background: rgba(34, 197, 94, 0.22);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+  }
+
+  .leds-panel {
+    background: rgba(2, 6, 23, 0.65);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .leds-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .led-card {
+    text-align: center;
+    padding: 10px 6px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .led-bulb {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+    background: radial-gradient(circle at 35% 35%, #475569, #1e293b 75%);
+    border: 2px solid #334155;
+    transition: all 0.18s ease;
+  }
+  .led-bulb.lit-red {
+    background: radial-gradient(circle at 35% 35%, #fecaca, #ef4444 55%, #b91c1c 100%);
+    border-color: #fca5a5;
+    box-shadow: 0 0 18px #ef4444, 0 0 34px rgba(239,68,68,0.55);
+  }
+  .led-bulb.lit-green {
+    background: radial-gradient(circle at 35% 35%, #bbf7d0, #22c55e 55%, #15803d 100%);
+    border-color: #86efac;
+    box-shadow: 0 0 18px #22c55e, 0 0 34px rgba(34,197,94,0.55);
+  }
+  .led-name { font-size: 13px; font-weight: 800; color: #f1f5f9; }
+  .led-desc { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  .state555-banner {
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #dbeafe;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* Truth Table */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 540px;
+    background: #fff;
+  }
+  table.data-table th, table.data-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-soft);
+    text-align: center;
+  }
+  table.data-table th {
+    background: var(--surface-alt);
+    font-weight: 800;
+    color: var(--ink-2);
+    font-size: 12.5px;
+  }
+  table.data-table tr.verified-row {
+    background: #f0fdf4;
+  }
+  table.data-table tr.active-row {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  /* Module 4: Canvas Oscilloscope */
+  .scope-card {
+    background: #0b1120;
+    border: 2px solid #334155;
+    border-radius: var(--radius-md);
+    padding: 14px;
+    color: #e2e8f0;
+    margin: 14px 0 18px;
+  }
+  .scope-screen-wrap {
+    position: relative;
+    background: #020617;
+    border: 2px solid #475569;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  canvas#scopeCanvas {
+    display: block;
+    width: 100%;
+    height: 270px;
+  }
+  .scope-readouts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (min-width: 640px) {
+    .scope-readouts { grid-template-columns: repeat(4, 1fr); }
+  }
+  .readout-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .readout-chip .k { font-size: 11px; color: #94a3b8; display: block; }
+  .readout-chip .v { font-family: var(--font-mono); font-size: 14.5px; font-weight: 800; color: #38bdf8; }
+  .readout-chip.ch1 .v { color: #facc15; }
+  .readout-chip.ch2 .v { color: #22d3ee; }
+
+  .slider-panel {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .pitfall-alert {
+    margin-top: 10px;
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    color: #991b1b;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: none;
+  }
+  .pitfall-alert.show { display: block; animation: pulseBorder 1.2s infinite alternate; }
+  @keyframes pulseBorder {
+    from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+    to { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+  }
+
+  /* Video Guide & Error Calculator */
+  .guide-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 720px) {
+    .guide-steps { grid-template-columns: repeat(3, 1fr); }
+  }
+  .guide-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .guide-card h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: var(--primary);
+  }
+  .guide-card p { margin: 0; font-size: 13px; color: var(--ink-2); }
+  kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #e2e8f0;
+    border: 1px solid #94a3b8;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  @media (min-width: 760px) {
+    .calc-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .calc-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: #fff;
+  }
+  .calc-card h4 { margin: 0 0 4px; font-size: 14.5px; color: var(--ink); }
+  .calc-theory { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 10px; font-family: var(--font-mono); }
+  .calc-input-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .calc-input-group input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .calc-input-group input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  }
+  .calc-res {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+  }
+  .calc-res.good { background: var(--accent-soft); color: #065f46; border: 1px solid #a7f3d0; }
+  .calc-res.warn { background: var(--warn-soft); color: #92400e; border: 1px solid #fde68a; }
+
+  /* Module 5: Report Copy Blocks */
+  .copy-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .copy-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .copy-card-head h4 {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--ink);
+    flex: 1 1 210px;
+  }
+  .copy-card-head .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .copy-pre {
+    margin: 0;
+    padding: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-sans);
+    font-size: 13.8px;
+    line-height: 1.68;
+    color: var(--ink-2);
+    background: #ffffff;
+    overflow-x: auto;
+  }
+  #rep555Table {
+    white-space: pre;
+    word-break: normal;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  /* Fullscreen SVG Lightbox Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(15, 23, 42, 0.88);
+    display: none;
+    flex-direction: column;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #0f172a;
+    color: #fff;
+    border-bottom: 1px solid #334155;
+  }
+  .modal-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .modal-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .modal-canvas-area {
+    flex: 1;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    align-items: flex-start;
+    justify-content: safe center;
+    padding: 18px;
+    background: #cbd5e1;
+  }
+  .modal-svg-holder {
+    background: #ffffff;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+    border-radius: 6px;
+    padding: 12px;
+    transform-origin: top center;
+    transition: width 0.12s ease;
+  }
+  .modal-svg-holder svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #ffffff;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 1200;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .formula-box {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 10px 0 14px;
+    font-size: 13.8px;
+    color: #1e3a8a;
+  }
+  .formula-box code {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    background: rgba(255,255,255,0.75);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badges">
+      <span class="badge badge-green">⚡ 零外部依赖 · 实验室秒开</span>
+      <span class="badge badge-dark">📐 GB 国标白底黑线原理图</span>
+      <span class="badge badge-dark">🔌 零基础插孔防呆图</span>
+    </div>
+    <h1>大学数电实验互动通关指南</h1>
+    <p>对应教材《实验十一：简易数字计时（数）器》&《实验十二：555 集成定时器及其应用》—— 认脚防呆、实验报告直接照抄原图、示波器录视频与误差计算一站式搞定。</p>
+  </div>
+</header>
+
+<nav class="sticky-nav" aria-label="模块导航">
+  <div class="nav-scroll">
+    <a class="nav-pill active" href="#mod1">① 认脚 & 认元件</a>
+    <a class="nav-pill" href="#mod2">② 实验十一：24/30计时器</a>
+    <a class="nav-pill" href="#mod3">③ 555 功能验证</a>
+    <a class="nav-pill" href="#mod4">④ 振荡器 & 单稳态示波器</a>
+    <a class="nav-pill" href="#mod5">⑤ 报告一键抄写区</a>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- ==================== 模块 1 ==================== -->
+  <section id="mod1" class="module-section">
+    <div class="module-card">
+      <div class="module-header">
+        <div>
+          <span class="module-tag">模块 1 · 纯零基础进实验室第一站</span>
+          <h2 class="module-title">从零认清实验台/面包板/导线插法 & 芯片逆时针认脚器</h2>
+          <p class="module-sub">哪怕之前完全没摸过电路板也没关系！先花 2 分钟看懂底下哪几个孔互通、导线怎么一脚接两根，再开始插线保证零失误。</p>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">第 0 课（纯小白必看）：面包板 & 实验台锁紧座到底怎么插线？</h3>
+      <div class="circuit-panel" style="margin-bottom:12px;">
+        <div id="svgBreadboardPrimer" class="svg-viewport compact-svg" style="cursor:default; padding:10px;"></div>
+        <div class="svg-hint-bar">
+          <span>💡 左图：白色面包板内部铜片连通规律（芯片必须骑跨中间凹槽！） · 右图：实验台 16 脚锁紧座插 8 脚 / 14 脚芯片靠左对齐法</span>
+        </div>
+      </div>
+
+      <div class="primer-grid">
+        <div class="primer-card">
+          <h4>🔌 1. “一个引脚接 2 根线 / 两脚短接”实操怎么做？</h4>
+          <p>
+            • <strong>如果你用白色面包板</strong>：芯片每个脚外侧都有 <strong>竖着 4 个互通的空孔</strong>！想往第 12 脚接两根线，第 1 根插它正下方第 1 个空孔，第 2 根插第 2 个空孔就行（板子底下铜片自动连着，<strong>千万别硬塞进同一个孔</strong>）。<br>
+            • <strong>如果你用实验台圆孔 + 带塑料壳插针线</strong>：看一眼导线插头屁股后面——自带一个<strong>尾部叠插圆孔</strong>！第一根线插进芯片孔后，第二根线直接插进第一根线屁股后面的孔里即可一分为二！
+          </p>
+        </div>
+        <div class="primer-card">
+          <h4>🔋 2. 实验台电源 <code>+5V</code> 和 <code>GND</code> 怎么引到面包板？</h4>
+          <p>
+            • <strong>先确认电源总开关处于关闭（OFF）</strong>！在实验台电源区只找标着 <strong><code>+5V</code></strong> 和 <strong><code>GND</code>（或标 <code>0V</code> / <code>⊥</code>）</strong> 的孔（<strong>绝对别碰 +12V / -12V，否则秒烧芯片！</strong>）。<br>
+            • 用面包板时：先拿 1 根红线从实验台 <code>+5V</code> 插到面包板最上排红线 <code>+</code> 孔，拿 1 根黑线从实验台 <code>GND</code> 插到最下排蓝线 <code>-</code> 孔——从此整条红排全是 <code>+5V</code>，整条蓝排全是 <code>GND</code>，几十个孔随便插！
+          </p>
+        </div>
+        <div class="primer-card">
+          <h4>📟 3. 散装电阻分不清 1kΩ / 10kΩ / 22kΩ？用万用表 10 秒挑准！</h4>
+          <p>
+            不用背色环！拿起桌上的数字万用表，中间大圆盘拧到 <strong><code>Ω</code>（电阻档，或 <code>200k</code> 档）</strong>，红黑表笔压住电阻两头铁腿（手别同时捏两头金属）：<br>
+            • 屏幕读数约 <strong><code>1.0 kΩ</code></strong>（或 <code>0.99</code>）→ 是 <code>1kΩ</code>；<br>
+            • 读数约 <strong><code>10.0 kΩ</code></strong> → 是 <code>10kΩ</code>；读数约 <strong><code>22.0 kΩ</code></strong> → 是 <code>22kΩ</code>！先在草稿纸上写字分堆摆好再插！
+          </p>
+        </div>
+        <div class="primer-card">
+          <h4>🗺️ 4. 实验台 5 大功能区寻宝位置</h4>
+          <p>
+            ① <strong>电源区</strong>：找 <code>+5V</code>、<code>GND</code> 和总开关；<br>
+            ② <strong>连续脉冲源区（实验十一用）</strong>：找标着 <strong><code>1Hz</code></strong>（每秒闪一下）的输出插孔；<br>
+            ③ <strong>BCD 数码管显示区（实验十一用）</strong>：找“8”字屏幕底下 <code>D C B A</code>（或 <code>8 4 2 1</code>）四个孔；<br>
+            ④ <strong>逻辑开关区（实验十二作业1用）</strong>：一排 <code>0/1</code> 拨动开关（拨上=1，拨下=0）；<br>
+            ⑤ <strong>LED 指示灯区（实验十二作业1用）</strong>：一排小灯，下面插孔给高电平就亮。
+          </p>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">交互式逆时针认脚器（点击任意引脚看大白话接法）</h3>
+      <div class="pin-finder-box">
+        <div class="seg-bar" role="tablist" aria-label="选择芯片型号">
+          <button type="button" class="seg-btn active" data-chip="555" onclick="selectChip('555')">NE555 定时器（8脚）</button>
+          <button type="button" class="seg-btn" data-chip="7400" onclick="selectChip('7400')">74LS00 与非门（14脚）</button>
+          <button type="button" class="seg-btn" data-chip="74160" onclick="selectChip('74160')">74LS160 / 161 计数器（16脚）</button>
+        </div>
+        <div id="icPinStage" class="ic-stage" aria-label="芯片引脚互动图"></div>
+        <div id="pinDetailCard" class="pin-detail-card"></div>
+      </div>
+
+      <h3 class="sub-heading">实物元件图鉴（电容读数 & 三脚电位器接法）</h3>
+      <div class="comp-grid">
+        <div class="comp-card">
+          <div id="svgComp104" style="width:100%"></div>
+          <h4>104 瓷片电容 = 0.1 μF</h4>
+          <p>印字 <strong>104</strong> 表示 10×10⁴ pF = 100,000 pF = <strong>0.1 μF</strong>。<strong>无正负极之分</strong>，两根腿随便插。用于实验十二多谐振荡器与单稳态的主定时电容 <strong>C</strong>。</p>
+        </div>
+        <div class="comp-card">
+          <div id="svgComp103" style="width:100%"></div>
+          <h4>103 瓷片电容 = 0.01 μF</h4>
+          <p>印字 <strong>103</strong> 表示 10×10³ pF = 10,000 pF = <strong>0.01 μF</strong>。<strong>无正负极之分</strong>。专接在 555 芯片的 <strong>5 脚(Co) 与 GND 之间</strong>，滤除高频电压干扰。</p>
+        </div>
+        <div class="comp-card">
+          <div id="svgCompPot" style="width:100%"></div>
+          <h4>三脚 100kΩ 电位器（可变电阻）</h4>
+          <p>共 3 个脚：<strong>①、③ 为左右固定边脚</strong>（直接测恒为 100kΩ），<strong>② 为中间滑动脚</strong>。实验十二按图 7.37 把<strong>中间脚②与上边脚①短接连 +5V</strong>，下边脚③接 R2(1kΩ)，拧旋钮即可 0~100kΩ 调频！</p>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">上机前必背 · 3 条防烧芯片铁律</h3>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <strong>🛑 铁律 1：换线必断电</strong>
+          <p>插拔芯片或改动任何一根导线前，必须<strong>先关掉实验台 +5V 电源开关</strong>！带电插拔极易产生瞬间浪涌烧坏内部晶体管。</p>
+        </div>
+        <div class="rule-card">
+          <strong>🔋 铁律 2：每颗芯片独立接 +5V 和 GND</strong>
+          <p>所有用到的芯片（哪怕只用了 1 个门的 74LS00）都必须<strong>单独接好 +5V(VCC) 和 GND</strong>，漏接电源芯片不会工作且输出电平乱跳。</p>
+        </div>
+        <div class="rule-card">
+          <strong>⚡ 铁律 3：输出脚严禁直接插 1(+5V) 或 0(GND)</strong>
+          <p>如 160/161 的 <code>11~15脚</code>、74LS00 的 <code>3脚</code>、555 的 <code>3脚</code> 均是输出端，严禁插到电源或地！不用的输入端按要求接固定电平。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 模块 2 ==================== -->
+  <section id="mod2" class="module-section">
+    <div class="module-card">
+      <div class="module-header">
+        <div>
+          <span class="module-tag">模块 2 · 实验十一</span>
+          <h2 class="module-title">简易数字计时器（24 进制 & 30 进制）</h2>
+          <p class="module-sub">个位 <strong>74LS160</strong>（十进制）+ 十位 <strong>74LS161</strong>（二进制）+ 清零门 <strong>74LS00</strong>（1、2进，3出）+ 双 <strong>CD4511</strong> 译码显示。</p>
+        </div>
+      </div>
+
+      <!-- 24 / 30 进制切换 -->
+      <div class="seg-bar" role="tablist" aria-label="选择计时器进制">
+        <button type="button" class="seg-btn active" id="btnMod24" onclick="setCounterMod(24)">🕒 二十四进制（同步级联 + 异步清零：23 → 瞬态24 → 00）</button>
+        <button type="button" class="seg-btn" id="btnMod30" onclick="setCounterMod(30)">⏱️ 三十进制（只改 1 根线：29 → 瞬态30 → 00）</button>
+      </div>
+
+      <!-- 双模式电路图切换 -->
+      <div class="circuit-panel">
+        <div class="circuit-toolbar">
+          <div class="seg-bar" style="margin:0; flex:1 1 340px;">
+            <button type="button" class="seg-btn active" id="tabExp11Std" onclick="setCircuitView('exp11','std')">📝 书面标准原理图（报告直接照抄版）</button>
+            <button type="button" class="seg-btn" id="tabExp11Phy" onclick="setCircuitView('exp11','phy')">🔌 零基础实物接线图（插孔防呆版）</button>
+          </div>
+          <div class="circuit-actions">
+            <button type="button" class="btn btn-sm" onclick="openDiagramModal('exp11')">🔍 点击全屏放大</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportDiagramPNG('exp11')">📥 导出高清 PNG</button>
+          </div>
+        </div>
+        <div id="viewportExp11" class="svg-viewport" onclick="openDiagramModal('exp11')" title="点击放大全屏查看"></div>
+        <div class="svg-hint-bar">
+          <span id="captionExp11">当前展示：二十四进制书面标准原理图（纯白底黑线 · 严格遵循 GB 国标矩形电阻/上划线非号/实心节点规范）</span>
+          <span>💡 手机可左右滑动或点右上角「全屏放大」</span>
+        </div>
+      </div>
+
+      <!-- 双数码管互动模拟器 -->
+      <h3 class="sub-heading">双数码管实时计数 & 异步清零瞬态捕捉模拟器</h3>
+      <div class="sim-box">
+        <div class="sim-top-row">
+          <div>
+            <strong style="font-size:15px;">当前模式：<span id="simModLabel" style="color:#38bdf8;">24 进制计时器 (00 ~ 23)</span></strong>
+            <div style="font-size:12px; color:#94a3b8;" id="simResetFormula">清零条件：十位 QB(13脚)=1 且 个位 QC(12脚)=1 → 74LS00(3脚)=0 → 两片 RD非(1脚)异步置零</div>
+          </div>
+          <span class="badge badge-green" id="simAutoStatus">手动单步模式</span>
+        </div>
+
+        <div class="seven-seg-stage">
+          <div class="digit-wrap">
+            <div class="digit-label">十位 · 74LS161</div>
+            <div id="segTensSvg"></div>
+            <div class="bcd-bits" id="bcdTensText">QD QC QB QA = 0000</div>
+          </div>
+          <div style="font-size:32px; font-weight:800; color:#ef4444; text-shadow:0 0 12px rgba(239,68,68,0.6);">:</div>
+          <div class="digit-wrap">
+            <div class="digit-label">个位 · 74LS160</div>
+            <div id="segUnitsSvg"></div>
+            <div class="bcd-bits" id="bcdUnitsText">QD QC QB QA = 0000</div>
+          </div>
+        </div>
+
+        <div id="transientBanner" class="transient-banner">
+          <span>💡 点击「单步脉冲 (+1)」或「跳到清零前夕 (22 / 28)」，直观观察异步清零瞬间产生的微秒级过渡态！</span>
+        </div>
+
+        <div class="sim-controls">
+          <button type="button" class="btn btn-primary" onclick="stepCounterPulse()">⚡ 单步 CP 脉冲 (+1)</button>
+          <button type="button" class="btn btn-accent" id="btnAutoClock" onclick="toggleAutoClock()">▶️ 开启 1Hz 自动计数</button>
+          <button type="button" class="btn" onclick="jumpNearRollover()">🎯 跳到清零前夕 (<span id="nearRolloverNum">22</span>)</button>
+          <button type="button" class="btn" onclick="resetCounterSim()">🔄 异步清零 (00)</button>
+        </div>
+      </div>
+
+      <!-- 9 步保姆级接线勾选清单 -->
+      <h3 class="sub-heading">9 步保姆级防错接线勾选清单（自动保存本地进度）</h3>
+      <div class="checklist-header">
+        <span style="font-size:13.5px; color:var(--ink-muted);">断电状态下每插完一步打一个勾，保证一次点亮不返工：</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="progress-pill" id="exp11CheckProgress">已完成 0 / 9 步</span>
+          <button type="button" class="btn btn-sm" onclick="clearExp11Checklist()">清空重来</button>
+        </div>
+      </div>
+      <div id="exp11CheckList" class="check-list"></div>
+
+      <div class="one-wire-card">
+        <h4>🔥 验收完 24 进制后：只需「1 步改 1 根线」秒变 30 进制！</h4>
+        <p>
+          1. <strong>先关掉实验台 +5V 电源总开关（断电改线！）</strong>；<br>
+          2. 顺着右边清零芯片 <strong>74LS00 左下角第 1 脚</strong> 上的那根导线往回找，找到它插在 <strong>中间个位芯片 74LS160 上排左起第 5 个脚（12脚 QC）</strong> 的那一头，把它拔出来（注意：12脚去数码管 C 孔的那根显示线别拔！）；<br>
+          3. 把刚拔出来的这根线头，直接插到 <strong>左边十位芯片 74LS161 上排左起第 3 个脚（14脚 QA）</strong> 的空孔/叠插孔里（此时 74LS00 的 1、2 脚分别连着十位 161 的 14脚 QA 和 13脚 QB，即 2+1=3，走到 30 瞬间清零回 00）；<br>
+          4. <strong>其余二十几根线一根都不要动！</strong> 重新打开 +5V 电源，即可看到 <code>00 → 01 → … → 29 → 00</code> 完美循环，找老师二次验收/录视频！
+        </p>
+      </div>
+
+      <div class="trouble-card">
+        <h4>🚑 实验十一新手常见翻车现象 · 10 秒自救排错表</h4>
+        <ul class="trouble-list">
+          <li><strong>现象 A：开电后数码管全黑不亮？</strong> → 检查实验台总电源开关是否打开；部分实验台的“数码管显示模块”角落还有个独立小开关或需接 +5V，顺手看一眼。</li>
+          <li><strong>现象 B：数码管一直亮着 <code>00</code> 死活不走字？</strong> → 90% 是这两处漏了：① 两颗计数器右上角第 1 个脚（<strong>9脚 LD非</strong>）漏接 <code>+5V</code>；② 右边 <strong>74LS00 漏接 14脚(+5V) 或 7脚(GND)</strong> 导致清零线一直拉低锁死；③ <code>2脚 CP</code> 没插进 <code>1Hz</code> 连续脉冲孔（误插到了单次脉冲孔）。</li>
+          <li><strong>现象 C：数字跳着乱蹦（比如 0→8→4→C 乱码）？</strong> → 数码管底下那 4 个孔顺序插反了！很多实验台从左到右印的是 <code>D C B A</code>（即 <code>8 4 2 1</code>），必须严格按 <strong>14脚→A(1)、13脚→B(2)、12脚→C(4)、11脚→D(8)</strong> 对应字母插！</li>
+          <li><strong>现象 D：走到 <code>23</code> 不归零，继续往 24、25、26 走？</strong> → 清零门没起作用：检查 <code>74LS00</code> 的 <code>14脚(+5V)</code>、<code>7脚(GND)</code> 有没有插紧，以及它的输出 <code>3脚</code> 有没有同时连到两颗计数器的左下角 <code>1脚</code>。</li>
+          <li><strong>现象 E：手摸某颗芯片发烫？</strong> → <strong>立刻关电源！</strong> 肯定把某个输出脚（11~15脚或 74LS00 的 3脚）误插到 <code>+5V</code> 或 <code>GND</code> 短路了，对照清单拔掉错线再开电。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 模块 3 ==================== -->
+  <section id="mod3" class="module-section">
+    <div class="module-card">
+      <div class="module-header">
+        <div>
+          <span class="module-tag">模块 3 · 实验十二 作业 1</span>
+          <h2 class="module-title">555 集成定时器功能验证 & 0/1 状态表</h2>
+          <p class="module-sub">8脚接 <code>+5V</code>，1脚接 <code>GND</code>，5脚悬空，4/6/2 脚接逻辑开关 <code>K1/K2/K3</code>，3脚接 <code>LED1</code>，7脚经 <code>10kΩ</code> 上拉接 <code>+5V</code> 并引出接 <code>LED2</code>。</p>
+        </div>
+      </div>
+
+      <!-- 双模式电路图 -->
+      <div class="circuit-panel">
+        <div class="circuit-toolbar">
+          <div class="seg-bar" style="margin:0; flex:1 1 340px;">
+            <button type="button" class="seg-btn active" id="tabExp12_1Std" onclick="setCircuitView('exp12_1','std')">📝 书面标准原理图（报告直接照抄版）</button>
+            <button type="button" class="seg-btn" id="tabExp12_1Phy" onclick="setCircuitView('exp12_1','phy')">🔌 零基础实物接线图（插孔防呆版）</button>
+          </div>
+          <div class="circuit-actions">
+            <button type="button" class="btn btn-sm" onclick="openDiagramModal('exp12_1')">🔍 点击全屏放大</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportDiagramPNG('exp12_1')">📥 导出高清 PNG</button>
+          </div>
+        </div>
+        <div id="viewportExp12_1" class="svg-viewport compact-svg" onclick="openDiagramModal('exp12_1')" title="点击放大全屏查看"></div>
+        <div class="svg-hint-bar">
+          <span id="captionExp12_1">当前展示：555 功能验证书面标准电路图（含 7 脚 10kΩ 上拉电阻与双 LED 观测点）</span>
+          <span>💡 7 脚内部是集电极开路放电管 TD：导通时拉低到 0V(LED2灭)，截止时被 10kΩ 拉高到 +5V(LED2亮)</span>
+        </div>
+      </div>
+
+      <!-- 拟物实验箱联动模拟器 -->
+      <h3 class="sub-heading">拟物 3 开关 + 双 LED 实时联动实验台（按表顺序拨开关自动核对打勾）</h3>
+      <div class="lab555-bench">
+        <div class="bench-grid">
+          <div class="switches-row">
+            <div class="sw-unit" id="swUnitK1">
+              <div class="sw-title">开关 K1 · 复位</div>
+              <div class="sw-pin">接 4 脚 (RD非)</div>
+              <div class="toggle-lever" id="leverK1" onclick="toggle555Switch('K1')" role="switch" aria-checked="false" tabindex="0">
+                <span>1</span>
+                <div class="toggle-knob"></div>
+                <span>0</span>
+              </div>
+              <span class="sw-val-badge" id="badgeK1">0 (0V)</span>
+            </div>
+
+            <div class="sw-unit" id="swUnitK2">
+              <div class="sw-title">开关 K2 · 阈值</div>
+              <div class="sw-pin">接 6 脚 (TH)</div>
+              <div class="toggle-lever" id="leverK2" onclick="toggle555Switch('K2')" role="switch" aria-checked="false" tabindex="0">
+                <span>1</span>
+                <div class="toggle-knob"></div>
+                <span>0</span>
+              </div>
+              <span class="sw-val-badge" id="badgeK2">0 (&lt;⅔Vcc)</span>
+            </div>
+
+            <div class="sw-unit" id="swUnitK3">
+              <div class="sw-title">开关 K3 · 触发</div>
+              <div class="sw-pin">接 2 脚 (TR非)</div>
+              <div class="toggle-lever" id="leverK3" onclick="toggle555Switch('K3')" role="switch" aria-checked="false" tabindex="0">
+                <span>1</span>
+                <div class="toggle-knob"></div>
+                <span>0</span>
+              </div>
+              <span class="sw-val-badge" id="badgeK3">0 (&lt;⅓Vcc)</span>
+            </div>
+          </div>
+
+          <div class="leds-panel">
+            <div class="leds-row">
+              <div class="led-card">
+                <div class="led-bulb" id="bulbLED1"></div>
+                <div class="led-name">LED1 · 3脚 Uo</div>
+                <div class="led-desc" id="descLED1">输出 0 (低电平灭)</div>
+              </div>
+              <div class="led-card">
+                <div class="led-bulb" id="bulbLED2"></div>
+                <div class="led-name">LED2 · 7脚 TD</div>
+                <div class="led-desc" id="descLED2">放电管导通 (0V灭)</div>
+              </div>
+            </div>
+            <div class="state555-banner" id="banner555State">
+              当前状态：步骤 1 — 4脚 RD非=0 强制清零（无论6、2脚为何值，Uo=0，放电管导通）
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checklist-header">
+        <span style="font-size:13.5px; color:var(--ink-muted);">请依次按步骤 1 → 5 拨动上方 K1~K3（注意步骤3和步骤5输入相同，靠前一步状态决定保持1还是保持0！）：</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="progress-pill" id="exp12VerifyProgress">已核对 1 / 5 步</span>
+          <button type="button" class="btn btn-sm" onclick="reset555Verify()">重置进度</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="table555Verify">
+          <thead>
+            <tr>
+              <th>实验步骤</th>
+              <th>K1 → ④RD非</th>
+              <th>K2 → ⑥TH</th>
+              <th>K3 → ②TR非</th>
+              <th>③脚 Uo (LED1)</th>
+              <th>⑦脚 TD状态 (LED2)</th>
+              <th>功能说明</th>
+              <th>核对状态 / 快捷演示</th>
+            </tr>
+          </thead>
+          <tbody id="tbody555Verify"></tbody>
+        </table>
+      </div>
+
+      <!-- 新增：模块3 纯零基础手把手 6 步插线 & 实验操作清单 -->
+      <h3 class="sub-heading">纯零基础手把手：作业 1 逐根插线 & 拨开关全流程勾选清单</h3>
+      <div class="checklist-header">
+        <span style="font-size:13.5px; color:var(--ink-muted);">照着下面 6 步一根一根插，连电阻两根腿插哪都写清了：</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="progress-pill" id="exp12_1CheckProgress">已完成 0 / 6 步</span>
+          <button type="button" class="btn btn-sm" onclick="clearGenericChecklist('exp12_1')">清空重来</button>
+        </div>
+      </div>
+      <div id="exp12_1CheckList" class="check-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 模块 4 ==================== -->
+  <section id="mod4" class="module-section">
+    <div class="module-card">
+      <div class="module-header">
+        <div>
+          <span class="module-tag">模块 4 · 实验十二 作业 2 & 作业 3</span>
+          <h2 class="module-title">多谐振荡器（图 7.37）& 单稳态触发器（图 7.38）+ 示波器指南</h2>
+          <p class="module-sub">严格还原教材参数与国标电路图，内置双通道示波器波形仿真、录视频按键步骤与相对误差计算器。</p>
+        </div>
+      </div>
+
+      <!-- 作业2 / 作业3 顶层切换，也可各自查看标准电路图 -->
+      <h3 class="sub-heading">作业 2：555 多谐振荡器（教材图 7.37 · 自激产生方波 u_o1）</h3>
+      <div class="formula-box">
+        📐 <strong>理论公式：</strong> 充电 <code>T1 ≈ 0.7(R1 + R2 + R3)C</code>，放电 <code>T2 ≈ 0.7·R3·C</code>，总周期 <code>T ≈ 0.7(R1 + R2 + 2R3)C</code>，频率 <code>f = 1/T</code>（其中 <code>R2=1kΩ, R3=10kΩ, C=0.1μF</code>）。<br>
+        • 当电位器旋至最小 <code>R1 = 0Ω</code>：<code>Tmin ≈ 0.7 × (0 + 1 + 20)kΩ × 0.1μF = 1.47 ms</code>，<code>fmax ≈ 680 Hz</code>（精确 680.27 Hz）；<br>
+        • 当电位器旋至最大 <code>R1 = 100kΩ</code>：<code>Tmax ≈ 0.7 × (100 + 1 + 20)kΩ × 0.1μF = 8.47 ms</code>，<code>fmin ≈ 118 Hz</code>（精确 118.06 Hz）。
+      </div>
+
+      <div class="circuit-panel">
+        <div class="circuit-toolbar">
+          <div class="seg-bar" style="margin:0; flex:1 1 340px;">
+            <button type="button" class="seg-btn active" id="tabExp12_2Std" onclick="setCircuitView('exp12_2','std')">📝 图 7.37 书面标准原理图（报告照抄版）</button>
+            <button type="button" class="seg-btn" id="tabExp12_2Phy" onclick="setCircuitView('exp12_2','phy')">🔌 零基础实物接线图（插孔防呆版）</button>
+          </div>
+          <div class="circuit-actions">
+            <button type="button" class="btn btn-sm" onclick="openDiagramModal('exp12_2')">🔍 点击全屏放大</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportDiagramPNG('exp12_2')">📥 导出高清 PNG</button>
+          </div>
+        </div>
+        <div id="viewportExp12_2" class="svg-viewport compact-svg" onclick="openDiagramModal('exp12_2')" title="点击放大全屏查看"></div>
+        <div class="svg-hint-bar">
+          <span id="captionExp12_2">当前展示：教材图 7.37 多谐振荡器书面标准原理图（R1=100kΩ电位器滑动端与上端短接，R2=1kΩ，R3=10kΩ，C=0.1μF）</span>
+          <span>💡 3脚输出方波 u_o1，2/6脚可测电容 1/3Vcc~2/3Vcc 充放电波</span>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">纯零基础手把手：作业 2（多谐振荡器）8 步面包板插线勾选清单</h3>
+      <div class="checklist-header">
+        <span style="font-size:13.5px; color:var(--ink-muted);">按顺序把三脚电位器、两颗电阻、两颗瓷片电容串好，保证一开电就有方波：</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="progress-pill" id="exp12_2CheckProgress">已完成 0 / 8 步</span>
+          <button type="button" class="btn btn-sm" onclick="clearGenericChecklist('exp12_2')">清空重来</button>
+        </div>
+      </div>
+      <div id="exp12_2CheckList" class="check-list" style="margin-bottom:18px;"></div>
+
+      <h3 class="sub-heading">作业 3：555 单稳态触发器（教材图 7.38 · 输出固定脉宽 Tw = 2.42ms）</h3>
+      <div class="formula-box">
+        📐 <strong>理论公式：</strong> 输出正脉冲宽度 <code>Tw ≈ 1.1 × R1 × C = 1.1 × 22kΩ × 0.1μF = 2.42 ms</code>。<br>
+        ⚠️ <strong>触发信号关键要求：</strong> 2 脚输入脉冲 <code>u_i</code> 推荐调为 <strong>250 ~ 300 Hz 方波</strong>（周期 3.33~4.0ms，低电平半周期 1.67~2.0ms &lt; 2.42ms）。若频率低于 200Hz（50%方波低电平 &gt; 2.5ms），2脚低电平比 2.42ms 还宽，会强行拖宽输出脉冲导致测不准！
+      </div>
+
+      <div class="circuit-panel">
+        <div class="circuit-toolbar">
+          <div class="seg-bar" style="margin:0; flex:1 1 340px;">
+            <button type="button" class="seg-btn active" id="tabExp12_3Std" onclick="setCircuitView('exp12_3','std')">📝 图 7.38 书面标准原理图（报告照抄版）</button>
+            <button type="button" class="seg-btn" id="tabExp12_3Phy" onclick="setCircuitView('exp12_3','phy')">🔌 零基础实物接线图（插孔防呆版）</button>
+          </div>
+          <div class="circuit-actions">
+            <button type="button" class="btn btn-sm" onclick="openDiagramModal('exp12_3')">🔍 点击全屏放大</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportDiagramPNG('exp12_3')">📥 导出高清 PNG</button>
+          </div>
+        </div>
+        <div id="viewportExp12_3" class="svg-viewport compact-svg" onclick="openDiagramModal('exp12_3')" title="点击放大全屏查看"></div>
+        <div class="svg-hint-bar">
+          <span id="captionExp12_3">当前展示：教材图 7.38 单稳态触发器书面标准原理图（R1=22kΩ，7与6脚短接，C=0.1μF，2脚输入 u_i，3脚输出 u_o2）</span>
+          <span>💡 方格纸画波形时可直接参考下方示波器仿真网格</span>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">纯零基础手把手：作业 3（单稳态触发器）7 步插线 & 信号源接入清单</h3>
+      <div class="checklist-header">
+        <span style="font-size:13.5px; color:var(--ink-muted);">做完作业 2 别全拆！8脚/4脚/1脚/5脚那 4 处根本不用动，只改左边支路即可：</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="progress-pill" id="exp12_3CheckProgress">已完成 0 / 7 步</span>
+          <button type="button" class="btn btn-sm" onclick="clearGenericChecklist('exp12_3')">清空重来</button>
+        </div>
+      </div>
+      <div id="exp12_3CheckList" class="check-list" style="margin-bottom:18px;"></div>
+
+      <!-- Canvas 示波器模拟器 -->
+      <h3 class="sub-heading">双通道数字示波器仿真器（方格纸描图 & 调参预演）</h3>
+      <div class="scope-card">
+        <div class="seg-bar" style="background:#1e293b;">
+          <button type="button" class="seg-btn active" id="btnScopeAstable" onclick="setScopeMode('astable')">〰️ 作业 2：多谐振荡器（CH1: 3脚 u_o1 方波 + CH2: 电容 u_C 充放电波）</button>
+          <button type="button" class="seg-btn" id="btnScopeMono" onclick="setScopeMode('mono')">⚡ 作业 3：单稳态触发器（CH1: 2脚输入 u_i + CH2: 3脚输出 u_o2）</button>
+        </div>
+
+        <div class="scope-screen-wrap">
+          <canvas id="scopeCanvas" width="880" height="300"></canvas>
+        </div>
+
+        <div class="scope-readouts" id="scopeReadouts"></div>
+
+        <!-- 作业 2 滑块 -->
+        <div class="slider-panel" id="panelSliderAstable">
+          <div class="slider-label-row">
+            <span>🎛️ 旋转电位器 R1 阻值（0 ~ 100 kΩ）：</span>
+            <span style="color:#38bdf8; font-family:var(--font-mono);" id="valR1Label">R1 = 0 kΩ (最小阻值端)</span>
+          </div>
+          <input type="range" id="sliderR1" min="0" max="100" step="1" value="0" oninput="onR1Slide(this.value)">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8; margin-top:4px;">
+            <span style="cursor:pointer; text-decoration:underline;" onclick="setR1Quick(0)">点击跳至左极限 R1=0kΩ (680Hz)</span>
+            <span style="cursor:pointer; text-decoration:underline;" onclick="setR1Quick(50)">中间 50kΩ (195Hz)</span>
+            <span style="cursor:pointer; text-decoration:underline;" onclick="setR1Quick(100)">点击跳至右极限 R1=100kΩ (118Hz)</span>
+          </div>
+        </div>
+
+        <!-- 作业 3 滑块 -->
+        <div class="slider-panel" id="panelSliderMono" style="display:none;">
+          <div class="slider-label-row">
+            <span>🎛️ 调节 2 脚输入触发信号 u_i 频率（50%占空比方波）：</span>
+            <span style="color:#facc15; font-family:var(--font-mono);" id="valUiFreqLabel">f_in = 260 Hz（推荐区间 250~300Hz）</span>
+          </div>
+          <input type="range" id="sliderUiFreq" min="100" max="420" step="5" value="260" oninput="onUiFreqSlide(this.value)">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8; margin-top:4px;">
+            <span style="cursor:pointer; color:#fca5a5; text-decoration:underline;" onclick="setUiFreqQuick(150)">体验踩坑：150Hz (&lt;200Hz 测不准!)</span>
+            <span style="cursor:pointer; color:#86efac; text-decoration:underline;" onclick="setUiFreqQuick(260)">标准推荐：260Hz (Tw=2.42ms精准)</span>
+            <span style="cursor:pointer; color:#86efac; text-decoration:underline;" onclick="setUiFreqQuick(300)">标准推荐：300Hz</span>
+          </div>
+          <div id="monoPitfallAlert" class="pitfall-alert">
+            🚨 红色避坑警告：当前输入频率低于 200Hz，50%方波的低电平宽度已大于理论脉宽 2.42ms！2 脚持续低电平会强行霸占置位端，导致 CH2 输出正脉宽被拉宽失真、测不准 Tw！请立即将信号发生器调回 250~300Hz！
+          </div>
+        </div>
+      </div>
+
+      <!-- 保姆级示波器按键 & 录视频指南（升级为6步纯小白仪器实操） -->
+      <h3 class="sub-heading">第一次摸信号发生器 & 示波器：6 步傻瓜式按键实操 & 录视频指南</h3>
+      <div class="guide-steps">
+        <div class="guide-card">
+          <h4>① 探头怎么钩？黑夹子夹哪？</h4>
+          <p>用两根手指捏住示波器探头笔尖护套<strong>往后一拉</strong>，前端会伸出金属小弯钩，钩在引脚引出的导线金属头上松手即可咬紧！<br>⚠️ 探头侧面拖出的<strong>黑色鳄鱼夹是地线，死规矩永远只能夹面包板 <code>GND</code></strong>（夹到别的脚直接短路）！侧边 <code>1X/10X</code> 拨在 <code>1X</code>。</p>
+        </div>
+        <div class="guide-card">
+          <h4>② 信号发生器怎么调 260Hz 方波？（作业3用）</h4>
+          <p>打开信号发生器：<br>1. 按波形键选 <strong><code>方波(Square / ⎍)</code></strong>；<br>2. 按 <code>Freq/频率</code> 输入 <strong><code>260</code> → <code>Hz</code></strong>；<br>3. 若机器有 <code>TTL/CMOS</code> 口直接插它最省事（天然 0~5V）！若插普通 <code>CH1</code> 口，设幅度 <code>5 Vpp</code>、偏置 <code>+2.5 Vdc</code>（即高电平5V、低电平0V）；<br>4. <strong>必按亮通道 <code>Output</code> 发光键</strong>（不按亮它是不出信号的！）。红夹接 555 的 <code>2脚</code>，黑夹夹 <code>GND</code>。</p>
+        </div>
+        <div class="guide-card">
+          <h4>③ 示波器一键出波形：按 <kbd>AUTO</kbd></h4>
+          <p>• <strong>测作业 2</strong>：<code>CH1</code> 钩子钩 555 的 <code>3脚</code>（若想同时看电容锯齿波，拿 <code>CH2</code> 钩子钩 <code>6脚/2脚</code>）；<br>• <strong>测作业 3</strong>：<code>CH1</code> 钩 <code>2脚</code>，<code>CH2</code> 钩 <code>3脚</code>。<br>打开 +5V 电源后，直接按示波器右上角 <kbd>AUTO</kbd>（或 <kbd>Autoset</kbd>），等 2 秒波形自动稳定居中！</p>
+        </div>
+        <div class="guide-card">
+          <h4>④ 两条波叠在一起 / 乱跑怎么调旋钮？</h4>
+          <p>• <strong>上下分开两条波</strong>：确认面板上黄键 <kbd>CH1</kbd> 和蓝/青键 <kbd>CH2</kbd> 都亮着 → 拧 <code>CH1</code> 列的 <strong><code>POSITION</code>（垂直位移小旋钮）</strong> 把黄波移到上半屏，拧 <code>CH2</code> 的 <code>POSITION</code> 把蓝波移到下半屏。<br>• <strong>波太密/太疏</strong>：拧右侧横向 <strong><code>SEC/DIV</code>（或水平 <code>SCALE</code>）</strong> 大旋钮。<br>• <strong>波左右乱滚停不住</strong>：拧最右边 <strong><code>TRIGGER LEVEL</code></strong> 旋钮把触发线移到方波中间。</p>
+        </div>
+        <div class="guide-card">
+          <h4>⑤ 调出屏幕自动读数 <kbd>Measure</kbd></h4>
+          <p>按下示波器顶部 <kbd>Measure</kbd>（测量）键，看屏幕右边菜单：<br>• <strong>作业 2</strong>：选信源 <code>CH1</code> → 点选 <strong><code>频率(Freq)</code></strong> 和 <strong><code>周期(Period)</code></strong>，读数直接显示在屏幕下方！<br>• <strong>作业 3</strong>：<strong>务必先把信源切换成 <kbd>CH2</kbd></strong> → 进“时间测量”点选 <strong><kbd>+Width</kbd>（正脉宽）</strong>，屏幕底部跳出约 <code>2.42ms</code>！</p>
+        </div>
+        <div class="guide-card">
+          <h4>⑥ 手机录视频 & 方格纸描图满分动作</h4>
+          <p>• <strong>录作业 2</strong>：先把三脚电位器旋钮拧到最左头拍清频率（约 <code>680Hz</code>），边录边用手指/小螺丝刀<strong>缓慢拧到最右头</strong>，拍到方波变宽、频率降到约 <code>118Hz</code>，记下两端实测频率填进下方计算器！<br>• <strong>录作业 3</strong>：先拍信号发生器 <code>260Hz</code>，再移到示波器拍清上下对齐的 CH1/CH2 双波形及底部 <code>CH2 +Width</code> 实测值！</p>
+        </div>
+      </div>
+
+      <div class="trouble-card">
+        <h4>🚑 实验十二示波器是一条死直线（不出方波）？按这 4 条秒排查！</h4>
+        <ul class="trouble-list">
+          <li><strong>直线停在 0V 不动</strong>：① 检查 <strong>4脚(RD非) 有没有接 +5V</strong>（漏接或接错到 GND 会把 555 死死按在清零状态！）；② 检查 <code>8脚(+5V)</code>、<code>1脚(GND)</code> 及实验台电源总开关。</li>
+          <li><strong>拧电位器频率完全不变（作业 2）</strong>：你把导线插在电位器<strong>左右两个固定边脚（①和③）</strong>上了！必须把<strong>中间脚②和一边脚①短接</strong>，用中间脚和另一边脚串进电路！</li>
+          <li><strong>单稳态 CH2 没脉冲（作业 3）</strong>：检查信号发生器面板上的 <strong><code>Output</code> 按键灯亮没亮</strong>！以及 <code>7脚</code> 和 <code>6脚</code> 短接后有没有接在 <code>22kΩ</code> 和 <code>104</code> 电容中间。</li>
+          <li><strong>测出来频率/脉宽差了整整 10 倍（如 68Hz 或 24ms）</strong>：你把 <strong><code>104</code>(0.1μF) 和 <code>103</code>(0.01μF) 两颗电容插反位置了</strong>，或者拿错了电阻阻值（用万用表重新量一下）！</li>
+        </ul>
+      </div>
+
+      <!-- 相对误差自动计算器 -->
+      <h3 class="sub-heading">相对误差自动计算器（输入实测值自动同步至模块 5 报告区）</h3>
+      <div class="formula-box" style="margin-bottom:10px;">
+        计算公式：<code>相对误差 δ = |实测值 - 理论值| / 理论值 × 100%</code>（由于瓷片电容 104 通常有 ±10%~20% 标称公差，实测误差在 0%~15% 内均属完全正常合理范围！）
+      </div>
+      <div class="calc-grid">
+        <div class="calc-card">
+          <h4>① 多谐振荡器（R1 = 0Ω 最快端）</h4>
+          <div class="calc-theory">理论值：f_理 = 680.27 Hz (T = 1.47 ms)</div>
+          <div class="calc-input-group">
+            <input type="number" step="any" id="inpFmax" placeholder="输入实测频率 (如 665)" oninput="updateErrorCalc()">
+            <span style="font-weight:700; color:var(--ink-muted);">Hz</span>
+          </div>
+          <div class="calc-res" id="resFmax">等待输入示波器实测频率…</div>
+        </div>
+
+        <div class="calc-card">
+          <h4>② 多谐振荡器（R1 = 100kΩ 最慢端）</h4>
+          <div class="calc-theory">理论值：f_理 = 118.06 Hz (T = 8.47 ms)</div>
+          <div class="calc-input-group">
+            <input type="number" step="any" id="inpFmin" placeholder="输入实测频率 (如 115)" oninput="updateErrorCalc()">
+            <span style="font-weight:700; color:var(--ink-muted);">Hz</span>
+          </div>
+          <div class="calc-res" id="resFmin">等待输入示波器实测频率…</div>
+        </div>
+
+        <div class="calc-card">
+          <h4>③ 单稳态触发器正脉宽 Tw</h4>
+          <div class="calc-theory">理论值：Tw_理 = 2.42 ms (22kΩ, 0.1μF)</div>
+          <div class="calc-input-group">
+            <input type="number" step="any" id="inpTw" placeholder="输入 CH2 +Width (如 2.48)" oninput="updateErrorCalc()">
+            <span style="font-weight:700; color:var(--ink-muted);">ms</span>
+          </div>
+          <div class="calc-res" id="resTw">等待输入 CH2 +Width 实测值…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 模块 5 ==================== -->
+  <section id="mod5" class="module-section">
+    <div class="module-card">
+      <div class="module-header">
+        <div>
+          <span class="module-tag">模块 5 · 实验报告速成</span>
+          <h2 class="module-title">实验报告标准文字 & 数据分析一键抄写区</h2>
+          <p class="module-sub">已自动关联你在模块 4 填入的示波器实测值和相对误差（未填处保留标准填空横线），点击右上角即可整段复制。</p>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="fillDemoMeasuredData()">✨ 填入一组典型实测样板值预览</button>
+      </div>
+
+      <div class="copy-card">
+        <div class="copy-card-head">
+          <h4>📄 1. 实验十一（1）：二十四进制简易计时电路工作原理</h4>
+          <button type="button" class="btn btn-sm btn-primary" onclick="copyReportBlock('rep24')">📋 一键复制</button>
+        </div>
+        <pre class="copy-pre" id="rep24"></pre>
+      </div>
+
+      <div class="copy-card">
+        <div class="copy-card-head">
+          <h4>📄 2. 实验十一（2）：三十进制秒计时电路工作原理</h4>
+          <button type="button" class="btn btn-sm btn-primary" onclick="copyReportBlock('rep30')">📋 一键复制</button>
+        </div>
+        <pre class="copy-pre" id="rep30"></pre>
+      </div>
+
+      <div class="copy-card">
+        <div class="copy-card-head">
+          <h4>📄 3. 实验十二（1）：555 集成定时器功能验证 0/1 记录表与结论</h4>
+          <button type="button" class="btn btn-sm btn-primary" onclick="copyReportBlock('rep555Table')">📋 一键复制</button>
+        </div>
+        <pre class="copy-pre" id="rep555Table"></pre>
+      </div>
+
+      <div class="copy-card">
+        <div class="copy-card-head">
+          <h4>📄 4. 实验十二（2）&（3）：多谐振荡器与单稳态触发器理论计算及误差分析（实时带入实测数据）</h4>
+          <button type="button" class="btn btn-sm btn-primary" onclick="copyReportBlock('rep555Calc')">📋 一键复制</button>
+        </div>
+        <pre class="copy-pre" id="rep555Calc"></pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 全屏高清电路图缩放 & PNG 导出弹窗 -->
+<div class="modal-backdrop" id="diagramModal" role="dialog" aria-modal="true" aria-labelledby="modalDiagramTitle">
+  <div class="modal-topbar">
+    <div class="modal-title" id="modalDiagramTitle">电路图全屏查看</div>
+    <div class="modal-controls">
+      <button type="button" class="btn btn-sm" onclick="zoomModal(-25)">➖ 缩小</button>
+      <button type="button" class="btn btn-sm" id="modalZoomLabel" onclick="zoomModal(0)">100%</button>
+      <button type="button" class="btn btn-sm" onclick="zoomModal(25)">➕ 放大</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="exportCurrentModalPNG()">📥 导出高清 PNG</button>
+      <button type="button" class="btn btn-sm" style="background:#ef4444;color:#fff;border-color:#ef4444;" onclick="closeDiagramModal()">✕ 关闭</button>
+    </div>
+  </div>
+  <div class="modal-canvas-area" id="modalCanvasArea" onclick="if(event.target===this)closeDiagramModal()">
+    <div class="modal-svg-holder" id="modalSvgHolder" style="width:920px;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg">已复制到剪贴板</div>
+<script>
+/* =========================================================================
+   1. 国标电路图 SVG 矢量绘图原语（GB/T 4728 · 纯白底黑线 · 零重叠精确坐标）
+   ========================================================================= */
+const SVG_FONT_SERIF = `'Times New Roman', 'Songti SC', 'SimSun', serif`;
+const SVG_FONT_SANS  = `-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+
+function wire(pts, sw = 1.8, color = '#000', dash = '') {
+  const p = pts.map(([x, y]) => `${x},${y}`).join(' ');
+  const da = dash ? ` stroke-dasharray="${dash}"` : '';
+  return `<polyline points="${p}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="square" stroke-linejoin="miter"${da}/>`;
+}
+
+function dot(x, y, r = 3.3, color = '#000') {
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+}
+
+function vccCircle(x, y, label = '+VCC', labelPos = 'top') {
+  // 空心圆圈标 +VCC
+  let tx = x, ty = y - 9, anchor = 'middle';
+  if (labelPos === 'right') { tx = x + 9; ty = y + 4.5; anchor = 'start'; }
+  else if (labelPos === 'left') { tx = x - 9; ty = y + 4.5; anchor = 'end'; }
+  return `<circle cx="${x}" cy="${y}" r="4.2" fill="#fff" stroke="#000" stroke-width="1.7"/>` +
+         `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-family="${SVG_FONT_SERIF}" font-size="13.5" font-weight="700" fill="#000">${label}</text>`;
+}
+
+function gndSymbol(x, y, stem = 12) {
+  // 标准三条递减横线接地符号
+  const y0 = y + stem;
+  return wire([[x, y], [x, y0]]) +
+         wire([[x - 11, y0], [x + 11, y0]], 2.0) +
+         wire([[x - 7, y0 + 4.5], [x + 7, y0 + 4.5]], 1.8) +
+         wire([[x - 3, y0 + 9], [x + 3, y0 + 9]], 1.8);
+}
+
+function resV(x, y, name, val, labelSide = 'left') {
+  // 国标空心矩形框电阻（竖向 14x36），自动遮挡底线防穿透
+  const lx = labelSide === 'left' ? x - 12 : x + 12;
+  const anchor = labelSide === 'left' ? 'end' : 'start';
+  return `<rect x="${x - 7}" y="${y - 18}" width="14" height="36" fill="#fff" stroke="#000" stroke-width="1.8"/>` +
+         `<text x="${lx}" y="${y - 2}" text-anchor="${anchor}" font-family="${SVG_FONT_SERIF}" font-style="italic" font-size="13.5" font-weight="700" fill="#000">${name}</text>` +
+         (val ? `<text x="${lx}" y="${y + 14}" text-anchor="${anchor}" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">${val}</text>` : '');
+}
+
+function resH(x, y, name, val) {
+  // 国标空心矩形框电阻（横向 36x14）
+  return `<rect x="${x - 18}" y="${y - 7}" width="36" height="14" fill="#fff" stroke="#000" stroke-width="1.8"/>` +
+         `<text x="${x}" y="${y - 11}" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">${name}${val ? ' ' + val : ''}</text>`;
+}
+
+function capH(x, y, name, val, labelSide = 'left') {
+  // 国标双平行线无极性电容（竖支路上的两条水平平行线，中间擦白防短路）
+  const lx = labelSide === 'left' ? x - 17 : x + 17;
+  const anchor = labelSide === 'left' ? 'end' : 'start';
+  return `<rect x="${x - 14}" y="${y - 4}" width="28" height="8" fill="#fff" stroke="none"/>` +
+         wire([[x - 13, y - 4], [x + 13, y - 4]], 2.1) +
+         wire([[x - 13, y + 4], [x + 13, y + 4]], 2.1) +
+         (name ? `<text x="${lx}" y="${y - 1}" text-anchor="${anchor}" font-family="${SVG_FONT_SERIF}" font-style="italic" font-size="13.5" font-weight="700" fill="#000">${name}</text>` : '') +
+         (val ? `<text x="${lx}" y="${name ? y + 14 : y + 5}" text-anchor="${anchor}" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">${val}</text>` : '');
+}
+
+function overlineLabel(x, y, mainTxt, subTxt = '', anchor = 'middle', fontSize = 12.5) {
+  // 带精确上划线的框内低电平有效符号（如 RD非、LD非、TR非），兼容所有手机浏览器与 Canvas 导出
+  const charW = fontSize * 0.66;
+  const subW = subTxt ? fontSize * 0.52 * subTxt.length : 0;
+  const totalW = mainTxt.length * charW + subW;
+  let x1 = x - totalW / 2, x2 = x + totalW / 2;
+  if (anchor === 'start') { x1 = x; x2 = x + totalW; }
+  else if (anchor === 'end') { x1 = x - totalW; x2 = x; }
+  const oy = y - fontSize + 1.5;
+  const subSvg = subTxt ? `<tspan dy="2.5" font-size="${Math.round(fontSize * 0.78)}">${subTxt}</tspan>` : '';
+  return `<line x1="${x1}" y1="${oy}" x2="${x2}" y2="${oy}" stroke="#000" stroke-width="1.4"/>` +
+         `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${SVG_FONT_SERIF}" font-size="${fontSize}" font-weight="700" fill="#000">${mainTxt}${subSvg}</text>`;
+}
+
+function terminalPort(x, y, baseTxt, subTxt = '', side = 'right') {
+  const tx = side === 'right' ? x + 9 : x - 9;
+  const anchor = side === 'right' ? 'start' : 'end';
+  const sub = subTxt ? `<tspan dy="3" font-style="normal" font-size="11">${subTxt}</tspan>` : '';
+  return `<circle cx="${x}" cy="${y}" r="3.8" fill="#fff" stroke="#000" stroke-width="1.6"/>` +
+         `<text x="${tx}" y="${y + 4}" text-anchor="${anchor}" font-family="${SVG_FONT_SERIF}" font-style="italic" font-size="14.5" font-weight="700" fill="#000">${baseTxt}${sub}</text>`;
+}
+
+function ledVerticalToGnd(x, yTop, label) {
+  // 标准发光二极管符号（竖向朝下接 GND）+ 光线箭头
+  const ym = yTop + 26;
+  return wire([[x, yTop], [x, ym - 8]]) +
+         `<polygon points="${x - 8},${ym - 8} ${x + 8},${ym - 8} ${x},${ym + 6}" fill="#fff" stroke="#000" stroke-width="1.7"/>` +
+         wire([[x - 8, ym + 6], [x + 8, ym + 6]], 1.8) +
+         // 两条发光小箭头
+         wire([[x + 10, ym - 4], [x + 18, ym + 2]], 1.3) +
+         `<polygon points="${x + 18},${ym + 2} ${x + 14},${ym + 2} ${x + 17},${ym - 2}" fill="#000"/>` +
+         wire([[x + 10, ym + 3], [x + 18, ym + 9]], 1.3) +
+         `<polygon points="${x + 18},${ym + 9} ${x + 14},${ym + 9} ${x + 17},${ym + 5}" fill="#000"/>` +
+         `<text x="${x + 22}" y="${ym + 3}" text-anchor="start" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="700" fill="#000">${label}</text>` +
+         wire([[x, ym + 6], [x, ym + 18]]) +
+         gndSymbol(x, ym + 18, 6);
+}
+
+/* =========================================================================
+   2. 模块 1：芯片逆时针认脚数据 & SVG 渲染器 + 实物元件图鉴 SVG
+   ========================================================================= */
+const CHIP_DB = {
+  '555': {
+    title: 'NE555 集成定时器（8 脚双列直插 · 缺口朝左）',
+    totalPins: 8,
+    defaultPin: 1,
+    pins: {
+      1: { name: 'GND（接地端）', plain: '整颗 555 芯片的零电位参考地脚（左下角第 1 脚）。', where: '实验十二【所有3个作业】：一律用导线单独插到实验台的 GND（0V 地线孔）！' },
+      2: { name: 'TR非（低电平触发端）', plain: '低电平（< 1/3 Vcc，约 1.67V）触发置 1 端，像发令枪的扳机。', where: '• 作业1（功能验证）：接逻辑开关 K3；\n• 作业2（多谐振荡器）：与 6 脚短接后接在 R3 与电容 C(104) 之间；\n• 作业3（单稳态）：接信号发生器 250~300Hz 方波输入 u_i（同时接示波器 CH1）。' },
+      3: { name: 'Uo（输出端 · 严禁接电源或地！）', plain: '555 的最终信号输出脚，输出高电平（约+5V）或低电平（0V）。', where: '• 作业1：接实验台逻辑指示灯 LED1；\n• 作业2：悬空引出测方波 u_o1（接示波器 CH1 探头钩子）；\n• 作业3：悬空引出测单稳正脉冲 u_o2（接示波器 CH2 探头钩子）。' },
+      4: { name: 'RD非（异步复位端 · 低电平有效）', plain: '强制清零总开关：只要给 0V 就无条件把输出拍回 0；正常工作时必须给高电平 +5V。', where: '• 作业1：接逻辑开关 K1 验证强制清零；\n• 作业2 & 作业3：必须与 8 脚一起接实验台 +5V（千万别悬空或接地！）。' },
+      5: { name: 'Co（控制电压端）', plain: '连通内部上方 2/3 Vcc 比较器基准点（右上角第 5 脚，注意从右往左数！）。', where: '• 作业1：直接悬空不插线；\n• 作业2 & 作业3：串接一颗 103（0.01μF）瓷片电容到 GND 滤除干扰。' },
+      6: { name: 'TH（高电平阈值端）', plain: '监控电压上限：当 6 脚电压升过 2/3 Vcc（约 3.33V）且 2 脚不触发时，把输出复位为 0。', where: '• 作业1：接逻辑开关 K2；\n• 作业2（多谐）：与 2 脚短接；\n• 作业3（单稳态）：与 7 脚短接后接在 R1(22kΩ) 与电容 C(104) 之间。' },
+      7: { name: 'TD（集电极开路放电端）', plain: '内部是一颗接地的放电三极管集电极：输出为 0 时导通把电容电放光；输出为 1 时截止断开。', where: '• 作业1：串一颗 10kΩ 上拉电阻接 +5V，同时从 7 脚引线接 LED2；\n• 作业2：接在 R2(1kΩ) 与 R3(10kΩ) 连接点之间；\n• 作业3：与 6 脚短接。' },
+      8: { name: 'VCC（+5V 正电源端）', plain: '整颗 555 芯片的供电脚（左上角第 8 脚，正好在 1 脚正上方！）。', where: '实验十二【所有3个作业】：一律接实验台 +5V 电源孔！' }
+    }
+  },
+  '7400': {
+    title: '74LS00 四 2 输入与非门（14 脚 · 缺口朝左 · 实验十一清零门）',
+    totalPins: 14,
+    defaultPin: 1,
+    pins: {
+      1: { name: '1A（第1个与非门输入A）★必接', plain: '左下角第 1 个与非门的第一个输入脚：两个输入全为 1 时，3 脚才输出 0 去清零！', where: '• 24进制：接【个位 74LS160 的 12 脚(QC)】；\n• 30进制（改这1根线！）：拔下改接到【十位 74LS161 的 14 脚(QA)】！' },
+      2: { name: '1B（第1个与非门输入B）★必接', plain: '第 1 个与非门的第二个输入脚。', where: '• 24进制 & 30进制完全一样：始终接【十位 74LS161 的 13 脚(QB)】！' },
+      3: { name: '1Y（第1个与非门输出端）★必接', plain: '清零指令发射脚（输出端，严禁接 +5V 或 GND！）。平时输出 1，达到 24 或 30 瞬间输出 0。', where: '用导线一分为二，同时接到【个位 74LS160 的 1 脚(RD非)】和【十位 74LS161 的 1 脚(RD非)】！' },
+      4: { name: '2A（第2个与非门输入）', plain: '芯片内部第 2 个独立与非门的输入端。', where: '实验十一用不到，悬空不插线即可。' },
+      5: { name: '2B（第2个与非门输入）', plain: '芯片内部第 2 个独立与非门的输入端。', where: '实验十一用不到，悬空不插线即可。' },
+      6: { name: '2Y（第2个与非门输出）', plain: '芯片内部第 2 个独立与非门的输出端。', where: '实验十一用不到，严禁乱插线，悬空即可。' },
+      7: { name: 'GND（接地端）★必接！', plain: '右下角第 7 脚是整颗 74LS00 的总地线！新手最容易只接 1/2/3 脚却忘接 7 和 14 脚导致无法清零！', where: '必须单独插一根线到实验台的 GND（地线孔）！' },
+      8: { name: '3Y（第3个与非门输出）', plain: '右上角第 8 脚（从右往左数第 1 个），第 3 个门输出。', where: '实验十一用不到，悬空即可。' },
+      9: { name: '3A（第3个与非门输入）', plain: '第 3 个与非门输入。', where: '实验十一用不到，悬空即可。' },
+      10: { name: '3B（第3个与非门输入）', plain: '第 3 个与非门输入。', where: '实验十一用不到，悬空即可。' },
+      11: { name: '4Y（第4个与非门输出）', plain: '第 4 个与非门输出。', where: '实验十一用不到，悬空即可。' },
+      12: { name: '4A（第4个与非门输入）', plain: '第 4 个与非门输入。', where: '实验十一用不到，悬空即可。' },
+      13: { name: '4B（第4个与非门输入）', plain: '第 4 个与非门输入。', where: '实验十一用不到，悬空即可。' },
+      14: { name: 'VCC（+5V 电源端）★必接！', plain: '左上角第 14 脚是整颗 74LS00 的供电脚！不接 +5V 与非门完全不工作！', where: '必须单独插一根线到实验台的 +5V 电源孔！' }
+    }
+  },
+  '74160': {
+    title: '74LS160（十进制）/ 74LS161（二进制）同步计数器（16 脚管脚完全相同！）',
+    totalPins: 16,
+    defaultPin: 1,
+    pins: {
+      1: { name: 'RD非（异步清零端 · 低有效）', plain: '左下角第 1 脚：一旦收到低电平 0，不等时钟脉冲立刻把计数清零回 0000（见教材表 7.29 第一行）。', where: '个位 160 和十位 161 的 1 脚并联在一起，接 74LS00 的输出 3 脚！' },
+      2: { name: 'CP（时钟脉冲输入端）', plain: '上升沿计数脉冲输入脚。因为本实验采用【同步级联】，两片芯片必须听同一个节拍器！', where: '个位 160 和十位 161 的 2 脚并联在一起，接实验台 1Hz 连续脉冲孔（调试时也可先接单次脉冲孔）。' },
+      3: { name: 'A（预置数输入端 · 权1）', plain: '并行预置数据输入端 A。本实验不用置数，按教材注意事项输入端接确定电平。', where: '两片的 3 脚均接 GND（0V）。' },
+      4: { name: 'B（预置数输入端 · 权2）', plain: '并行预置数据输入端 B。', where: '两片的 4 脚均接 GND（0V）。' },
+      5: { name: 'C（预置数输入端 · 权4）', plain: '并行预置数据输入端 C。', where: '两片的 5 脚均接 GND（0V）。' },
+      6: { name: 'D（预置数输入端 · 权8）', plain: '并行预置数据输入端 D。', where: '两片的 6 脚均接 GND（0V）。' },
+      7: { name: 'EP（计数使能端 P）', plain: '计数允许开关之一：只有 7 脚(EP) 和 10 脚(ET) 同时为 1 时，芯片才会在 CP 上升沿 +1。', where: '• 个位 74LS160：7 脚接 +5V（一直允许计数）；\n• 十位 74LS161：7 脚与自家 10 脚短接后，接【个位 160 的 15 脚(RCO)】（个位到9才允许十位+1）！' },
+      8: { name: 'GND（接地端）', plain: '右下角第 8 脚，整颗计数器芯片的地线。', where: '两片芯片的 8 脚都必须单独接实验台 GND！' },
+      9: { name: 'LD非（同步置数控制端 · 低有效）', plain: '右上角第 9 脚（千万看准位置！）：接 0 会卡死在预置数 0000 不走字！必须接高电平 1 关闭置数。', where: '个位 160 和十位 161 的 9 脚都必须接 +5V！' },
+      10: { name: 'ET（计数使能端 T）', plain: '计数与进位总允许开关：与 7 脚(EP) 配合实现同步级联。', where: '• 个位 74LS160：10 脚接 +5V；\n• 十位 74LS161：10 脚与自家 7 脚短接，接【个位 160 的 15 脚(RCO)】！' },
+      11: { name: 'QD（BCD 最高位输出 · 权值 8）', plain: '8421 BCD 码最高位（代表 8），输出端严禁接电源或地！', where: '分别接实验台对应（十位左 / 个位右）CD4511 数码管译码插孔的 D 端（权8）。' },
+      12: { name: 'QC（BCD 输出 · 权值 4）', plain: '8421 BCD 码次高位（代表 4）。在 24 进制中个位走到 4 靠它触发清零！', where: '接对应 CD4511 的 C 端（权4）；\n★ 24进制下：从【个位 160 的 12 脚】再引一根线去 74LS00 的 1 脚！' },
+      13: { name: 'QB（BCD 输出 · 权值 2）', plain: '8421 BCD 码第 2 位（代表 2）。24 进制（20+4）和 30 进制（20+10）十位都有权值 2！', where: '接对应 CD4511 的 B 端（权2）；\n★ 24进制 & 30进制：都要从【十位 161 的 13 脚】引一根线去 74LS00 的 2 脚！' },
+      14: { name: 'QA（BCD 最低位输出 · 权值 1）', plain: '8421 BCD 码最低位（代表 1）。十位等于 3（二进制 0011 = 2+1）时，QB 和 QA 同时为 1！', where: '接对应 CD4511 的 A 端（权1）；\n★ 30进制下：把 74LS00 的 1 脚改接到【十位 161 的 14 脚】！' },
+      15: { name: 'RCO（进位输出端）', plain: '个位 74LS160 计到 9（1001）时，15 脚自动输出高电平 1 通知十位准备在下一个脉冲进位！', where: '• 个位 74LS160 的 15 脚 → 接到十位 74LS161 的 7 脚和 10 脚；\n• 十位 74LS161 的 15 脚 → 悬空不接！' },
+      16: { name: 'VCC（+5V 电源端）', plain: '左上角第 16 脚（1 脚正上方），整颗芯片的正电源。', where: '两片芯片的 16 脚都必须单独接实验台 +5V！' }
+    }
+  }
+};
+
+let currentChipKey = '555';
+let currentPinNum = 1;
+
+function selectChip(chipKey) {
+  currentChipKey = chipKey;
+  currentPinNum = 1;
+  document.querySelectorAll('[data-chip]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.chip === chipKey);
+  });
+  renderChipFinder();
+}
+
+function selectPin(pinNum) {
+  currentPinNum = pinNum;
+  renderChipFinder();
+}
+
+function renderChipFinder() {
+  const chip = CHIP_DB[currentChipKey];
+  const n = chip.totalPins;
+  const half = n / 2;
+  const pitch = n === 8 ? 72 : (n === 14 ? 52 : 46);
+  const bodyW = half * pitch + 26;
+  const svgW = Math.max(460, bodyW + 100);
+  const bx = (svgW - bodyW) / 2;
+  const by = 66, bh = 116;
+
+  let s = `<svg viewBox="0 0 ${svgW} 244" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="${svgW}" height="244" fill="#ffffff"/>`;
+
+  // 逆时针方向提示箭头
+  s += `<text x="${svgW / 2}" y="19" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="12.5" font-weight="700" fill="#475569">⬅ 顶部从右往左数（${half + 1} → ${n}） · 缺口朝左 · 底部从左往右数（1 → ${half}） ➡</text>`;
+
+  // 绘制上下两排金属引脚
+  const shortLabels = {
+    '555': {1:'GND',2:'TR非',3:'Uo',4:'RD非',5:'Co',6:'TH',7:'TD',8:'VCC'},
+    '7400': {1:'1A★',2:'1B★',3:'1Y★',4:'2A',5:'2B',6:'2Y',7:'GND★',8:'3Y',9:'3A',10:'3B',11:'4Y',12:'4A',13:'4B',14:'VCC★'},
+    '74160': {1:'RD非',2:'CP',3:'A',4:'B',5:'C',6:'D',7:'EP',8:'GND',9:'LD非',10:'ET',11:'QD',12:'QC',13:'QB',14:'QA',15:'RCO',16:'VCC'}
+  }[currentChipKey];
+
+  // 芯片塑封体
+  s += `<rect x="${bx}" y="${by}" width="${bodyW}" height="${bh}" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>`;
+  // 左侧防呆半圆缺口 + 1脚圆坑
+  s += `<path d="M ${bx} ${by + bh/2 - 18} A 18 18 0 0 1 ${bx} ${by + bh/2 + 18}" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>`;
+  s += `<circle cx="${bx + 24}" cy="${by + bh - 20}" r="5" fill="#475569"/>`;
+  s += `<text x="${bx + bodyW / 2 + 6}" y="${by + bh / 2 + 5}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="16" font-weight="800" fill="#f8fafc" letter-spacing="1">${ currentChipKey === '555' ? 'NE555' : (currentChipKey === '7400' ? '74LS00' : '74LS160 / 74LS161') }</text>`;
+
+  for (let i = 0; i < half; i++) {
+    const px = bx + 26 + i * pitch;
+    // 下排引脚: 1 .. half (从左到右)
+    const pBot = i + 1;
+    const isSelBot = currentPinNum === pBot;
+    const fillBot = isSelBot ? '#2563eb' : '#cbd5e1';
+    const txtBot = isSelBot ? '#ffffff' : '#0f172a';
+    s += `<g class="pin-hit" onclick="selectPin(${pBot})">`;
+    s += `<rect x="${px - 14}" y="${by + bh}" width="28" height="34" rx="4" fill="${fillBot}" stroke="${isSelBot ? '#1d4ed8' : '#64748b'}" stroke-width="2"/>`;
+    s += `<text x="${px}" y="${by + bh + 21}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="13" font-weight="800" fill="${txtBot}">${pBot}</text>`;
+    s += `<text x="${px}" y="${by + bh - 9}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="700" fill="${isSelBot ? '#93c5fd' : '#cbd5e1'}">${shortLabels[pBot]}</text>`;
+    s += `<text x="${px}" y="${by + bh + 48}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="700" fill="${isSelBot ? '#1d4ed8' : '#64748b'}">${pBot === 1 ? '▲1脚起点' : ''}</text>`;
+    s += `</g>`;
+
+    // 上排引脚: n - i (左上是 n，右上是 half + 1！逆时针！)
+    const pTop = n - i;
+    const isSelTop = currentPinNum === pTop;
+    const fillTop = isSelTop ? '#2563eb' : '#cbd5e1';
+    const txtTop = isSelTop ? '#ffffff' : '#0f172a';
+    s += `<g class="pin-hit" onclick="selectPin(${pTop})">`;
+    s += `<rect x="${px - 14}" y="${by - 34}" width="28" height="34" rx="4" fill="${fillTop}" stroke="${isSelTop ? '#1d4ed8' : '#64748b'}" stroke-width="2"/>`;
+    s += `<text x="${px}" y="${by - 13}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="13" font-weight="800" fill="${txtTop}">${pTop}</text>`;
+    s += `<text x="${px}" y="${by + 18}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="700" fill="${isSelTop ? '#93c5fd' : '#cbd5e1'}">${shortLabels[pTop]}</text>`;
+    s += `</g>`;
+  }
+
+  // 右侧逆时针掉头弯箭头 (half -> half+1)
+  const rx = bx + bodyW + 10;
+  s += `<path d="M ${rx - 4} ${by + bh + 16} C ${rx + 26} ${by + bh + 16}, ${rx + 26} ${by - 16}, ${rx - 4} ${by - 16}" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>`;
+  s += `<polygon points="${rx - 6},${by - 16} ${rx + 2},${by - 21} ${rx + 2},${by - 11}" fill="#dc2626"/>`;
+  s += `<text x="${rx + 23}" y="${by + bh / 2 + 4}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="800" fill="#dc2626">逆时针</text>`;
+
+  s += `</svg>`;
+  document.getElementById('icPinStage').innerHTML = s;
+
+  const pInfo = chip.pins[currentPinNum];
+  document.getElementById('pinDetailCard').innerHTML = `
+    <div class="pin-detail-top">
+      <span class="pin-num-pill">第 ${currentPinNum} 脚</span>
+      <span class="pin-name-title">${pInfo.name}</span>
+      <span style="font-size:12px; color:#64748b; margin-left:auto;">（点击上方其他引脚可切换）</span>
+    </div>
+    <p class="pin-Plain-desc">${pInfo.plain}</p>
+    <div class="pin-where-box" style="white-space:pre-line;">🔌 <strong>实验里插哪里：</strong>\n${pInfo.where}</div>
+  `;
+}
+
+function renderComponentGuideSVGs() {
+  // 104 瓷片电容 (0.1uF)
+  const makeCapSvg = (code, subTxt) => `
+    <svg viewBox="0 0 220 135" xmlns="http://www.w3.org/2000/svg">
+      <rect width="220" height="135" rx="8" fill="#f8fafc"/>
+      <line x1="92" y1="74" x2="86" y2="128" stroke="#64748b" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="128" y1="74" x2="134" y2="128" stroke="#64748b" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="110" cy="46" rx="34" ry="30" fill="#f59e0b" stroke="#b45309" stroke-width="2.2"/>
+      <path d="M 86 66 Q 92 78 92 78 L 97 70 M 134 66 Q 128 78 128 78 L 123 70" fill="#d97706" stroke="#b45309" stroke-width="1.5"/>
+      <text x="110" y="49" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="20" font-weight="900" fill="#451a03" text-decoration="underline">${code}</text>
+      <text x="110" y="64" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="700" fill="#78350f">${subTxt}</text>
+      <text x="36" y="114" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="700" fill="#059669">不分正负极</text>
+      <text x="144" y="114" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="700" fill="#059669">两脚任意插</text>
+    </svg>`;
+  document.getElementById('svgComp104').innerHTML = makeCapSvg('104', '= 0.1 μF');
+  document.getElementById('svgComp103').innerHTML = makeCapSvg('103', '= 0.01 μF');
+
+  // 三脚 100kΩ 电位器
+  document.getElementById('svgCompPot').innerHTML = `
+    <svg viewBox="0 0 240 138" xmlns="http://www.w3.org/2000/svg">
+      <rect width="240" height="138" rx="8" fill="#f8fafc"/>
+      <!-- 电位器蓝色外壳与白色十字旋钮 -->
+      <rect x="56" y="12" width="128" height="62" rx="8" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+      <circle cx="120" cy="46" r="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="120" y1="33" x2="120" y2="59" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="109" y1="46" x2="131" y2="46" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="120" y="24" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="9.5" font-weight="800" fill="#bfdbfe">100kΩ (B104)</text>
+      <!-- 三个引脚 1(72), 2(120), 3(168) 宽间距零重叠 -->
+      <line x1="72" y1="74" x2="72" y2="112" stroke="#64748b" stroke-width="3.5"/>
+      <line x1="120" y1="74" x2="120" y2="112" stroke="#2563eb" stroke-width="4"/>
+      <line x1="168" y1="74" x2="168" y2="112" stroke="#64748b" stroke-width="3.5"/>
+      <!-- 1与2短接连+5V示意 -->
+      <path d="M 72 96 L 120 96" stroke="#dc2626" stroke-width="3"/>
+      <circle cx="72" cy="96" r="3.5" fill="#dc2626"/>
+      <circle cx="120" cy="96" r="3.5" fill="#dc2626"/>
+      <line x1="72" y1="96" x2="42" y2="96" stroke="#dc2626" stroke-width="2.5"/>
+      <text x="39" y="100" text-anchor="end" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#dc2626">接+5V</text>
+      <line x1="168" y1="102" x2="198" y2="102" stroke="#059669" stroke-width="2.5"/>
+      <text x="201" y="106" text-anchor="start" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#059669">接R2</text>
+      <text x="72" y="128" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="700" fill="#334155">①边脚</text>
+      <text x="120" y="128" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#1d4ed8">②中间脚</text>
+      <text x="168" y="128" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="700" fill="#334155">③边脚</text>
+    </svg>`;
+
+  // 第 0 课：面包板内部铜片连通透视图 + 实验台 16 脚锁紧座靠左对齐防呆图
+  const primerEl = document.getElementById('svgBreadboardPrimer');
+  if (primerEl) {
+    let b = `<svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">`;
+    b += `<rect width="760" height="250" fill="#ffffff"/>`;
+
+    // 左半图：白色面包板 (x=14..382, y=14..236)
+    b += `<rect x="14" y="14" width="368" height="222" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>`;
+    b += `<text x="198" y="34" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="12.5" font-weight="800" fill="#0f172a">① 白色面包板：底下铜片是怎么连的？</text>`;
+
+    // 上排红色 +5V 横向互通条
+    b += `<rect x="30" y="44" width="336" height="18" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.3"/>`;
+    b += `<line x1="40" y1="53" x2="356" y2="53" stroke="#dc2626" stroke-width="2.6"/>`;
+    b += `<text x="198" y="74" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#b91c1c">▲ 顶部红线排：横着整排互通（接1根 +5V 全排都有电！）</text>`;
+
+    // 中间竖列 5 孔互通铜片 + 中央凹槽 (y=130..146)
+    for (let c = 0; c < 12; c++) {
+      const cx = 44 + c * 28;
+      const isHi = (c === 3); // 高亮第2脚那列演示“同列插2根线”
+      b += `<rect x="${cx - 6}" y="82" width="12" height="44" rx="3" fill="${isHi ? '#dcfce7' : '#e2e8f0'}" stroke="${isHi ? '#16a34a' : '#94a3b8'}" stroke-width="1.2"/>`;
+      b += `<rect x="${cx - 6}" y="148" width="12" height="44" rx="3" fill="${isHi ? '#dbeafe' : '#e2e8f0'}" stroke="${isHi ? '#2563eb' : '#94a3b8'}" stroke-width="1.2"/>`;
+      for (let r = 0; r < 3; r++) {
+        b += `<circle cx="${cx}" cy="${90 + r * 14}" r="2.3" fill="#475569"/>`;
+        b += `<circle cx="${cx}" cy="${156 + r * 14}" r="2.3" fill="#475569"/>`;
+      }
+    }
+    // 中央凹槽
+    b += `<rect x="26" y="128" width="344" height="18" fill="#cbd5e1"/>`;
+    b += `<text x="314" y="141" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10" font-weight="800" fill="#334155">中央凹槽(上下断开)</text>`;
+
+    // 骑跨在凹槽上的芯片 (列 2..5)
+    b += `<rect x="92" y="114" width="104" height="46" rx="4" fill="#1e293b"/>`;
+    b += `<path d="M 92 130 A 7 7 0 0 1 92 144" fill="#cbd5e1"/>`;
+    b += `<text x="146" y="141" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="800" fill="#fff">NE555跨槽插</text>`;
+
+    // 标注高亮列 c=3 (x=128): 同列空孔接 2 根线
+    b += `<circle cx="128" cy="170" r="4" fill="#2563eb"/>`;
+    b += `<circle cx="128" cy="184" r="4" fill="#ea580c"/>`;
+    b += `<line x1="128" y1="170" x2="226" y2="170" stroke="#2563eb" stroke-width="2"/>`;
+    b += `<line x1="128" y1="184" x2="226" y2="184" stroke="#ea580c" stroke-width="2"/>`;
+    b += `<text x="230" y="174" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#1d4ed8">线A (同竖列自动互通!)</text>`;
+    b += `<text x="230" y="188" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#c2410c">线B (实现1个脚接2根线)</text>`;
+
+    // 下排蓝色 GND 横向互通条
+    b += `<rect x="30" y="206" width="336" height="18" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.3"/>`;
+    b += `<line x1="40" y1="215" x2="356" y2="215" stroke="#1d4ed8" stroke-width="2.6"/>`;
+    b += `<text x="198" y="202" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#1e40af">▼ 底部蓝线排：横着整排互通（接1根 GND 全排都是地！）</text>`;
+
+    // 右半图：实验台 16 脚绿色锁紧座插 8 脚 / 14 脚芯片靠左顶头对齐法 (x=396..746, y=14..236)
+    b += `<rect x="396" y="14" width="350" height="222" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>`;
+    b += `<text x="571" y="32" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="12.5" font-weight="800" fill="#0f172a">② 实验台16脚锁紧座：小芯片怎么对齐？</text>`;
+    b += `<text x="571" y="48" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="700" fill="#065f46">（先抬左金属扳手 → 芯片缺口朝左顶头放平 → 压下扳手锁紧）</text>`;
+
+    // 绿色 ZIF 16 脚大底座 (x=432..702, y=88..168)
+    b += `<rect x="432" y="88" width="270" height="80" rx="8" fill="#059669" stroke="#065f46" stroke-width="2"/>`;
+    // 锁紧金属小扳手
+    b += `<line x1="432" y1="128" x2="412" y2="102" stroke="#475569" stroke-width="4" stroke-linecap="round"/>`;
+    b += `<circle cx="412" cy="102" r="5" fill="#0f172a"/>`;
+
+    // 8列孔 (0..7)
+    for (let i = 0; i < 8; i++) {
+      const zx = 458 + i * 30;
+      const used = i < 4; // 前 4 列插 8 脚 NE555
+      b += `<circle cx="${zx}" cy="75" r="5.5" fill="${used ? '#dcfce7' : '#fee2e2'}" stroke="${used ? '#059669' : '#dc2626'}" stroke-width="1.6"/>`;
+      b += `<circle cx="${zx}" cy="181" r="5.5" fill="${used ? '#dcfce7' : '#fee2e2'}" stroke="${used ? '#059669' : '#dc2626'}" stroke-width="1.6"/>`;
+      if (used) {
+        b += `<text x="${zx}" y="64" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10" font-weight="800" fill="#065f46">${8 - i}脚</text>`;
+        b += `<text x="${zx}" y="198" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10" font-weight="800" fill="#065f46">${i + 1}脚</text>`;
+      } else {
+        b += `<text x="${zx}" y="79" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10" font-weight="900" fill="#dc2626">✕</text>`;
+        b += `<text x="${zx}" y="185" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10" font-weight="900" fill="#dc2626">✕</text>`;
+      }
+    }
+    // 靠最左端插上的 8 脚 NE555
+    b += `<rect x="444" y="102" width="118" height="52" rx="4" fill="#1e293b"/>`;
+    b += `<path d="M 444 120 A 8 8 0 0 1 444 136" fill="#059669"/>`;
+    b += `<text x="506" y="132" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#fff">NE555 (靠左顶头!)</text>`;
+
+    // 右侧空槽红框警示
+    b += `<rect x="568" y="102" width="122" height="52" rx="4" fill="rgba(254,226,226,0.9)" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    b += `<text x="629" y="124" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#991b1b">右边空槽全空着!</text>`;
+    b += `<text x="629" y="140" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10" font-weight="700" fill="#991b1b">数脚千万别数这里!</text>`;
+
+    b += `<text x="571" y="222" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="800" fill="#b45309">⚠️ 74LS00(14脚) 同理靠最左插，最右边空出上下各1个孔不管！</text>`;
+
+    b += `</svg>`;
+    primerEl.innerHTML = b;
+  }
+}
+
+/* =========================================================================
+   3. 五大书面标准原理图生成器（GB 国标 · 纯白底黑线 · 报告直接照抄版）
+   ========================================================================= */
+
+// 实验十一：24进制 / 30进制 书面标准原理图 (920 x 610)
+function buildExp11StandardSVG(mod = 24) {
+  let s = `<svg viewBox="0 0 920 610" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="920" height="610" fill="#ffffff"/>`;
+
+  // 辅助绘制一列（数码管 + CD4511 + 74LS161/160）
+  function drawDigitColumn(cx, chipModel, roleTitle, isUnits) {
+    let g = '';
+    // 1. 七段数码管框 (cx-42 .. cx+42, y=24..92)
+    g += `<rect x="${cx - 42}" y="24" width="84" height="68" fill="#fff" stroke="#000" stroke-width="1.8"/>`;
+    // 内部 8 字示意段 (纯黑线空心/浅细线教材风格)
+    const sx = cx - 12, sy = 36;
+    g += `<rect x="${sx}" y="${sy}" width="24" height="18" fill="none" stroke="#000" stroke-width="1.5"/>`;
+    g += `<rect x="${sx}" y="${sy + 18}" width="24" height="18" fill="none" stroke="#000" stroke-width="1.5"/>`;
+    g += `<text x="${cx - 48}" y="62" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="13" font-weight="700" fill="#000">${roleTitle}</text>`;
+
+    // 2. a~g 七根连线 (y=92 .. 134) + CD4511 框 (cx-64..cx+64, y=134..194)
+    const agNames = ['a','b','c','d','e','f','g'];
+    for (let i = 0; i < 7; i++) {
+      const wx = cx - 42 + 12 + i * 10;
+      g += wire([[wx, 92], [wx, 134]], 1.4);
+      g += `<text x="${wx}" y="147" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="11" fill="#000">${agNames[i]}</text>`;
+    }
+    g += `<rect x="${cx - 64}" y="134" width="128" height="60" fill="#fff" stroke="#000" stroke-width="1.8"/>`;
+    g += `<text x="${cx}" y="169" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="14" font-weight="700" fill="#000">CD4511</text>`;
+
+    // 3. 计数器芯片框 (cx-76..cx+76, y=268..436)
+    const bx1 = cx - 76, bx2 = cx + 76, by1 = 268, by2 = 436;
+    g += `<rect x="${bx1}" y="${by1}" width="152" height="168" fill="#fff" stroke="#000" stroke-width="2.0"/>`;
+    g += `<text x="${cx}" y="346" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="15.5" font-weight="700" fill="#000">${chipModel}</text>`;
+    g += `<text x="${cx}" y="366" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="13" fill="#000">(${roleTitle.slice(0,2)})</text>`;
+
+    // 4. BCD 四根竖线: 11(QD)->D, 12(QC)->C, 13(QB)->B, 14(QA)->A
+    const bcdCols = [
+      { x: cx - 45, pin: '11', qSub: 'D', cdIn: 'D' },
+      { x: cx - 15, pin: '12', qSub: 'C', cdIn: 'C' },
+      { x: cx + 15, pin: '13', qSub: 'B', cdIn: 'B' },
+      { x: cx + 45, pin: '14', qSub: 'A', cdIn: 'A' }
+    ];
+    bcdCols.forEach(col => {
+      g += wire([[col.x, by1], [col.x, 194]], 1.8);
+      g += `<text x="${col.x}" y="188" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">${col.cdIn}</text>`;
+      g += `<text x="${col.x - 4}" y="${by1 - 5}" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">${col.pin}</text>`;
+      g += `<text x="${col.x}" y="${by1 + 16}" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">Q<tspan dy="2.5" font-size="9.5">${col.qSub}</tspan></text>`;
+    });
+
+    // 5. 底部预置端 3(A), 4(B), 5(C), 6(D) 及 8(GND) 接地
+    const botPins = [
+      { x: cx - 54, pin: '3', lbl: 'A' },
+      { x: cx - 30, pin: '4', lbl: 'B' },
+      { x: cx - 6,  pin: '5', lbl: 'C' },
+      { x: cx + 18, pin: '6', lbl: 'D' },
+      { x: cx + 52, pin: '8', lbl: 'GND' }
+    ];
+    botPins.forEach((bp, idx) => {
+      g += wire([[bp.x, by2], [bp.x, 460]], 1.8);
+      g += `<text x="${bp.x - 3}" y="${by2 + 13}" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="11.5" fill="#000">${bp.pin}</text>`;
+      g += `<text x="${bp.x}" y="${by2 - 7}" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="11.5" font-weight="700" fill="#000">${bp.lbl}</text>`;
+      if (idx > 0 && idx < 4) g += dot(bp.x, 460);
+    });
+    g += wire([[cx - 54, 460], [cx + 52, 460]], 1.8);
+    g += dot(cx + 52, 460);
+    g += gndSymbol(cx + 52, 460, 10);
+
+    return g;
+  }
+
+  const cxTens = 265, cxUnits = 605;
+  s += drawDigitColumn(cxTens,  '74LS161', '十位数码管', false);
+  s += drawDigitColumn(cxUnits, '74LS160', '个位数码管', true);
+
+  // --- 十位 74LS161 左右引脚 ---
+  const tL = cxTens - 76, tR = cxTens + 76;
+  // 左侧: 16(VCC) y=296, 9(LD非) y=328, 2(CP) y=368, 1(RD非) y=406
+  s += wire([[tL, 296], [142, 296], [142, 274]], 1.8);
+  s += vccCircle(142, 270, '+VCC (+5V)', 'top');
+  s += `<text x="${tL - 5}" y="292" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">16</text>`;
+  s += `<text x="${tL + 7}" y="300" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">V<tspan dy="2.5" font-size="9.5">CC</tspan></text>`;
+
+  // 9: LD非 (空心小圆圈 + 上划线) -> 连到 x=142 (+VCC)
+  s += `<circle cx="${tL - 4}" cy="328" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += wire([[tL - 8, 328], [142, 328], [142, 296]], 1.8);
+  s += dot(142, 296);
+  s += `<text x="${tL - 10}" y="323" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">9</text>`;
+  s += overlineLabel(tL + 8, 333, 'LD', '', 'start', 12.5);
+
+  // 2: CP -> 下引到 CP 母线 y=498
+  s += wire([[tL, 368], [164, 368], [164, 498]], 1.8);
+  s += dot(164, 498);
+  s += `<text x="${tL - 5}" y="364" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">2</text>`;
+  s += `<text x="${tL + 8}" y="372" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">CP</text>`;
+
+  // 1: RD非 -> 下引到 RD非 清零母线 y=536
+  s += `<circle cx="${tL - 4}" cy="406" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += wire([[tL - 8, 406], [122, 406], [122, 536]], 1.8);
+  s += `<text x="${tL - 10}" y="401" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">1</text>`;
+  s += overlineLabel(tL + 8, 411, 'R', 'D', 'start', 12.5);
+
+  // 十位右侧: 7(EP) y=318, 10(ET) y=352 接个位 15(RCO); 15(RCO) y=396 悬空
+  s += wire([[tR, 318], [372, 318], [372, 352], [tR, 352]], 1.8);
+  s += dot(372, 335);
+  s += `<text x="${tR + 5}" y="314" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">7</text>`;
+  s += `<text x="${tR - 8}" y="322" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">EP</text>`;
+  s += `<text x="${tR + 5}" y="348" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">10</text>`;
+  s += `<text x="${tR - 8}" y="356" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">ET</text>`;
+  // 十位 15(RCO) 短桩悬空
+  s += wire([[tR, 396], [tR + 18, 396]], 1.8);
+  s += `<text x="${tR + 5}" y="391" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">15</text>`;
+  s += `<text x="${tR - 8}" y="400" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">RCO</text>`;
+
+  // --- 个位 74LS160 左右引脚 ---
+  const uL = cxUnits - 76, uR = cxUnits + 76;
+  // 左侧: 15(RCO) y=335 直连十位 EP/ET(372,335)!
+  s += wire([[uL, 335], [372, 335]], 1.8);
+  s += `<text x="${uL - 5}" y="330" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">15</text>`;
+  s += `<text x="${uL + 8}" y="339" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">RCO</text>`;
+
+  // 个位 2(CP) y=372 -> 下引到 CP 母线 y=498
+  s += wire([[uL, 372], [500, 372], [500, 498]], 1.8);
+  s += `<text x="${uL - 5}" y="367" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">2</text>`;
+  s += `<text x="${uL + 8}" y="376" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">CP</text>`;
+
+  // 个位 1(RD非) y=408 -> 下引到 RD非 母线 y=536
+  s += `<circle cx="${uL - 4}" cy="408" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += wire([[uL - 8, 408], [476, 408], [476, 536]], 1.8);
+  s += dot(476, 536);
+  s += `<text x="${uL - 10}" y="403" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">1</text>`;
+  s += overlineLabel(uL + 8, 413, 'R', 'D', 'start', 12.5);
+
+  // 个位右侧: 16(VCC) y=296, 9(LD非) y=328, 7(EP) y=360, 10(ET) y=392 全部接右侧 +VCC 立柱 x=728
+  s += wire([[uR, 296], [728, 296]], 1.8);
+  s += `<text x="${uR + 5}" y="291" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">16</text>`;
+  s += `<text x="${uR - 8}" y="300" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">V<tspan dy="2.5" font-size="9.5">CC</tspan></text>`;
+
+  s += `<circle cx="${uR + 4}" cy="328" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += wire([[uR + 8, 328], [728, 328]], 1.8);
+  s += `<text x="${uR + 10}" y="323" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">9</text>`;
+  s += overlineLabel(uR - 8, 333, 'LD', '', 'end', 12.5);
+
+  s += wire([[uR, 360], [728, 360]], 1.8);
+  s += `<text x="${uR + 5}" y="355" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">7</text>`;
+  s += `<text x="${uR - 8}" y="364" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">EP</text>`;
+
+  s += wire([[uR, 392], [728, 392], [728, 274]], 1.8);
+  s += `<text x="${uR + 5}" y="387" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">10</text>`;
+  s += `<text x="${uR - 8}" y="396" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">ET</text>`;
+  s += dot(728, 296); s += dot(728, 328); s += dot(728, 360);
+  s += vccCircle(728, 270, '+VCC (+5V)', 'top');
+
+  // --- CP 公共时钟总线 (y=498) ---
+  s += wire([[82, 498], [500, 498]], 1.8);
+  s += terminalPort(78, 498, 'CP', '', 'left');
+
+  // --- 国标与非门 74LS00 (x=766..810, y=512..560, 朝左输出 3 脚接 y=536 母线) ---
+  s += `<rect x="766" y="512" width="44" height="48" fill="#fff" stroke="#000" stroke-width="1.9"/>`;
+  s += `<text x="788" y="542" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="18" font-weight="700" fill="#000">&amp;</text>`;
+  s += `<circle cx="762" cy="536" r="4.0" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += `<text x="755" y="530" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">3</text>`;
+  s += `<text x="815" y="521" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">1</text>`;
+  s += `<text x="815" y="546" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">2</text>`;
+  s += `<text x="788" y="576" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">74LS00</text>`;
+  s += `<text x="788" y="591" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="11" fill="#000">(14接+VCC, 7接GND)</text>`;
+
+  // 74LS00 输出 3 脚接两片 1 脚 (RD非)
+  s += wire([[122, 536], [758, 536]], 1.8);
+
+  // 清零反馈输入线 2 脚：始终取十位 74LS161 的 13 脚 QB (x = cxTens + 15 = 280, y = 212)
+  const xTensQB = cxTens + 15; // 280
+  s += dot(xTensQB, 212);
+  s += wire([[xTensQB, 212], [876, 212], [876, 548], [810, 548]], 1.8);
+
+  // 清零反馈输入线 1 脚：24进制取个位 12脚 QC (x=590, y=228)；30进制取十位 14脚 QA (x=310, y=228)
+  if (mod === 24) {
+    const xUnitsQC = cxUnits - 15; // 590
+    s += dot(xUnitsQC, 228);
+    s += wire([[xUnitsQC, 228], [852, 228], [852, 524], [810, 524]], 1.8);
+  } else {
+    const xTensQA = cxTens + 45; // 310
+    s += dot(xTensQA, 228);
+    s += wire([[xTensQA, 228], [852, 228], [852, 524], [810, 524]], 1.8);
+  }
+
+  // 图题
+  const figTitle = mod === 24
+    ? '图 11-1  二十四进制简易数字计时器逻辑电路图（十位 QB 与个位 QC 异步清零）'
+    : '图 11-2  三十进制秒计时器逻辑电路图（十位 QB 与十位 QA 异步清零）';
+  s += `<text x="430" y="594" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="14.5" font-weight="700" fill="#000">${figTitle}</text>`;
+
+  s += `</svg>`;
+  return s;
+}
+
+// 实验十二 作业1：555 功能验证电路 书面标准原理图 (680 x 435)
+function buildExp12_1StandardSVG() {
+  let s = `<svg viewBox="0 0 680 435" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="680" height="435" fill="#ffffff"/>`;
+
+  // 顶部 +VCC 母线 (y=58, x=96..555)
+  s += wire([[96, 58], [555, 58]], 1.8);
+  s += vccCircle(559, 58, '+VCC (+5V)', 'right');
+
+  // 555 标准逻辑框 (x=280..410, y=118..312)
+  s += `<rect x="280" y="118" width="130" height="194" fill="#fff" stroke="#000" stroke-width="2.0"/>`;
+  s += `<text x="345" y="220" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="18" font-weight="700" fill="#000">555</text>`;
+
+  // 8 脚 VCC -> (345, 58)
+  s += wire([[345, 118], [345, 58]], 1.8);
+  s += dot(345, 58);
+  s += `<text x="339" y="112" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">8</text>`;
+  s += `<text x="345" y="135" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">V<tspan dy="2.5" font-size="9.5">CC</tspan></text>`;
+
+  // 1 脚 GND -> (345, 368)
+  s += wire([[345, 312], [345, 368]], 1.8);
+  s += gndSymbol(345, 368, 8);
+  s += `<text x="339" y="327" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">1</text>`;
+  s += `<text x="345" y="304" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">GND</text>`;
+
+  // 左侧三个逻辑开关 K1->4(RD非), K2->6(TH), K3->2(TR非)
+  // 辅助画单刀双掷逻辑电平开关 ('1'=+VCC, '0'=GND)
+  function drawLogicSwitch(yPin, swName, pinNo, inLabelHtml, isActiveLow) {
+    let g = '';
+    const xEnd = isActiveLow ? 272 : 280;
+    if (isActiveLow) {
+      g += `<circle cx="276" cy="${yPin}" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+    }
+    g += wire([[166, yPin], [xEnd, yPin]], 1.8);
+    // 开关刀闸
+    g += `<circle cx="166" cy="${yPin}" r="3" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
+    g += wire([[163, yPin - 1], [134, yPin - 11]], 1.9);
+    // 上触点 '1' 接左侧 +VCC 竖线 x=96；下触点 '0' 接左侧 GND 竖线 x=118
+    g += `<circle cx="132" cy="${yPin - 12}" r="2.8" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+    g += wire([[129, yPin - 12], [96, yPin - 12]], 1.6);
+    g += dot(96, yPin - 12);
+    g += `<text x="132" y="${yPin - 18}" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="11" fill="#000">"1"</text>`;
+
+    g += `<circle cx="132" cy="${yPin + 12}" r="2.8" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+    g += wire([[129, yPin + 12], [118, yPin + 12]], 1.6);
+    if (swName !== 'K3') g += dot(118, yPin + 12);
+    g += `<text x="132" y="${yPin + 24}" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="11" fill="#000">"0"</text>`;
+
+    g += `<text x="195" y="${yPin - 7}" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-style="italic" font-size="13.5" font-weight="700" fill="#000">${swName}</text>`;
+    g += `<text x="${isActiveLow ? 268 : 274}" y="${yPin - 6}" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">${pinNo}</text>`;
+    g += inLabelHtml;
+    return g;
+  }
+
+  // 左侧 +VCC 竖支路 x=96 与 GND 竖支路 x=118
+  s += dot(96, 58);
+  s += wire([[96, 58], [96, 260]], 1.6);
+  s += wire([[118, 172], [118, 368]], 1.6);
+  s += gndSymbol(118, 368, 8);
+
+  s += drawLogicSwitch(160, 'K1', '4', overlineLabel(290, 165, 'R', 'D', 'start', 12.5), true);
+  s += drawLogicSwitch(216, 'K2', '6', `<text x="290" y="221" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">TH</text>`, false);
+  s += drawLogicSwitch(272, 'K3', '2', overlineLabel(290, 277, 'TR', '', 'start', 12.5), true);
+
+  // 右侧: 7脚(TD) y=166 -> 上拉电阻 R(10kΩ) 到 +VCC(476,58) + 引出到 LED2(x=548)
+  s += wire([[410, 166], [548, 166]], 1.8);
+  s += `<text x="416" y="160" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">7</text>`;
+  s += `<text x="401" y="171" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">T<tspan dy="2.5" font-size="9.5">D</tspan></text>`;
+  s += wire([[476, 58], [476, 166]], 1.8);
+  s += dot(476, 58);
+  s += dot(476, 166);
+  s += resV(476, 112, 'R', '10 kΩ', 'left');
+  s += ledVerticalToGnd(548, 166, 'LED2');
+
+  // 右侧: 3脚(Uo) y=232 -> 引出到 LED1(x=492)
+  s += wire([[410, 232], [492, 232]], 1.8);
+  s += `<text x="416" y="226" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">3</text>`;
+  s += `<text x="401" y="237" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">U<tspan dy="2.5" font-size="9.5">O</tspan></text>`;
+  s += ledVerticalToGnd(492, 232, 'LED1');
+
+  // 右侧: 5脚(Co) y=284 悬空
+  s += wire([[410, 284], [436, 284]], 1.8);
+  s += `<text x="416" y="278" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">5</text>`;
+  s += `<text x="401" y="289" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">C<tspan dy="2.5" font-size="9.5">O</tspan></text>`;
+  s += `<text x="442" y="288" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12" fill="#000">(悬空)</text>`;
+
+  s += `<text x="345" y="418" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="14.5" font-weight="700" fill="#000">图 12-1  555 集成定时器逻辑功能验证电路图</text>`;
+  s += `</svg>`;
+  return s;
+}
+
+// 实验十二 作业2：教材图 7.37 多谐振荡器 书面标准原理图 (640 x 470)
+function buildExp12_2StandardSVG() {
+  let s = `<svg viewBox="0 0 640 470" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="640" height="470" fill="#ffffff"/>`;
+
+  // 顶部 +VCC 电源线 (x=150..465, y=58)
+  s += wire([[150, 58], [465, 58]], 1.8);
+  s += vccCircle(469, 58, '+VCC (+5V)', 'right');
+
+  // 555 标准逻辑功能框 (x=265..395, y=122..336)
+  s += `<rect x="265" y="122" width="130" height="214" fill="#fff" stroke="#000" stroke-width="2.0"/>`;
+  s += `<text x="330" y="232" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="18" font-weight="700" fill="#000">555</text>`;
+
+  // 顶部 8(VCC) x=305, 4(RD非) x=355
+  s += wire([[305, 122], [305, 58]], 1.8);
+  s += dot(305, 58);
+  s += `<text x="299" y="115" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">8</text>`;
+  s += `<text x="305" y="139" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">V<tspan dy="2.5" font-size="9.5">CC</tspan></text>`;
+
+  s += `<circle cx="355" cy="118" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += wire([[355, 114], [355, 58]], 1.8);
+  s += dot(355, 58);
+  s += `<text x="348" y="113" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">4</text>`;
+  s += overlineLabel(355, 141, 'R', 'D', 'middle', 12);
+
+  // 左侧主定时支路 (x=150, y=58..404)
+  s += wire([[150, 58], [150, 404]], 1.8);
+
+  // R1 (100kΩ 电位器：按教材图 7.37 滑动端箭头与上端 +VCC 短接)
+  s += resV(150, 110, 'R1', '100 kΩ', 'left');
+  s += dot(182, 58);
+  s += wire([[182, 58], [182, 110], [160, 110]], 1.6);
+  s += `<polygon points="157,110 165,106 165,114" fill="#000"/>`;
+
+  // R2 (1kΩ)
+  s += resV(150, 174, 'R2', '1 kΩ', 'left');
+
+  // 节点 -> 7脚 (TD) y=214
+  s += dot(150, 214);
+  s += wire([[150, 214], [265, 214]], 1.8);
+  s += `<text x="259" y="209" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">7</text>`;
+  s += `<text x="274" y="219" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">T<tspan dy="2.5" font-size="9.5">D</tspan></text>`;
+
+  // R3 (10kΩ)
+  s += resV(150, 252, 'R3', '10 kΩ', 'left');
+
+  // 节点 -> 6脚 (TH) y=290 & 2脚 (TR非) y=318
+  s += dot(150, 290);
+  s += wire([[150, 290], [265, 290]], 1.8);
+  s += `<text x="259" y="285" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">6</text>`;
+  s += `<text x="274" y="295" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">TH</text>`;
+
+  s += dot(150, 318);
+  s += `<circle cx="261" cy="318" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += wire([[150, 318], [257, 318]], 1.8);
+  s += `<text x="253" y="313" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">2</text>`;
+  s += overlineLabel(274, 323, 'TR', '', 'start', 12);
+
+  // 电容 C (0.1 μF)
+  s += capH(150, 362, 'C', '0.1 μF', 'left');
+
+  // 右侧: 3脚 (Uo) y=186 -> u_o1
+  s += wire([[395, 186], [468, 186]], 1.8);
+  s += `<text x="401" y="180" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">3</text>`;
+  s += `<text x="386" y="191" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">U<tspan dy="2.5" font-size="9.5">O</tspan></text>`;
+  s += terminalPort(472, 186, 'u', 'o1', 'right');
+
+  // 右侧: 5脚 (Co) y=282 -> 0.01 μF 电容接地
+  s += wire([[395, 282], [462, 282], [462, 404]], 1.8);
+  s += `<text x="401" y="276" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">5</text>`;
+  s += `<text x="386" y="287" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">C<tspan dy="2.5" font-size="9.5">O</tspan></text>`;
+  s += capH(462, 362, '', '0.01 μF', 'right');
+
+  // 底部 1脚 (GND) 及公共地线 y=404
+  s += wire([[330, 336], [330, 404]], 1.8);
+  s += `<text x="324" y="351" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">1</text>`;
+  s += `<text x="330" y="328" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">GND</text>`;
+  s += wire([[150, 404], [462, 404]], 1.8);
+  s += dot(330, 404);
+  s += gndSymbol(330, 404, 10);
+
+  s += `<text x="320" y="452" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="14.5" font-weight="700" fill="#000">图 7.37  555 构成的多谐振荡器标准电路图</text>`;
+  s += `</svg>`;
+  return s;
+}
+
+// 实验十二 作业3：教材图 7.38 单稳态触发器 书面标准原理图 (640 x 470)
+function buildExp12_3StandardSVG() {
+  let s = `<svg viewBox="0 0 640 470" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="640" height="470" fill="#ffffff"/>`;
+
+  // 顶部 +VCC 电源线 (x=155..465, y=58)
+  s += wire([[155, 58], [465, 58]], 1.8);
+  s += vccCircle(469, 58, '+VCC (+5V)', 'right');
+
+  // 555 标准逻辑功能框 (x=265..395, y=122..336)
+  s += `<rect x="265" y="122" width="130" height="214" fill="#fff" stroke="#000" stroke-width="2.0"/>`;
+  s += `<text x="330" y="232" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="18" font-weight="700" fill="#000">555</text>`;
+
+  // 顶部 8(VCC) x=305, 4(RD非) x=355
+  s += wire([[305, 122], [305, 58]], 1.8);
+  s += dot(305, 58);
+  s += `<text x="299" y="115" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">8</text>`;
+  s += `<text x="305" y="139" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">V<tspan dy="2.5" font-size="9.5">CC</tspan></text>`;
+
+  s += `<circle cx="355" cy="118" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += wire([[355, 114], [355, 58]], 1.8);
+  s += dot(355, 58);
+  s += `<text x="348" y="113" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">4</text>`;
+  s += overlineLabel(355, 141, 'R', 'D', 'middle', 12);
+
+  // 左侧 RC 支路 (x=155, y=58..404)
+  s += wire([[155, 58], [155, 404]], 1.8);
+  s += resV(155, 134, 'R1', '22 kΩ', 'left');
+
+  // 7脚 (TD) y=206 与 6脚 (TH) y=244 短接至 RC 节点
+  s += dot(155, 206);
+  s += wire([[155, 206], [265, 206]], 1.8);
+  s += `<text x="259" y="200" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">7</text>`;
+  s += `<text x="274" y="211" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">T<tspan dy="2.5" font-size="9.5">D</tspan></text>`;
+
+  s += dot(155, 244);
+  s += wire([[155, 244], [265, 244]], 1.8);
+  s += `<text x="259" y="238" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">6</text>`;
+  s += `<text x="274" y="249" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">TH</text>`;
+
+  // 2脚 (TR非) y=296 独立引出至输入端 u_i (x=205)
+  s += `<circle cx="261" cy="296" r="3.8" fill="#fff" stroke="#000" stroke-width="1.7"/>`;
+  s += wire([[209, 296], [257, 296]], 1.8);
+  s += terminalPort(205, 296, 'u', 'i', 'left');
+  s += `<text x="253" y="290" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">2</text>`;
+  s += overlineLabel(274, 301, 'TR', '', 'start', 12);
+
+  // 电容 C (0.1 μF)
+  s += capH(155, 352, 'C', '0.1 μF', 'left');
+
+  // 右侧: 3脚 (Uo) y=186 -> u_o2
+  s += wire([[395, 186], [468, 186]], 1.8);
+  s += `<text x="401" y="180" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">3</text>`;
+  s += `<text x="386" y="191" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">U<tspan dy="2.5" font-size="9.5">O</tspan></text>`;
+  s += terminalPort(472, 186, 'u', 'o2', 'right');
+
+  // 右侧: 5脚 (Co) y=282 -> 0.01 μF 电容接地
+  s += wire([[395, 282], [462, 282], [462, 404]], 1.8);
+  s += `<text x="401" y="276" text-anchor="start" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">5</text>`;
+  s += `<text x="386" y="287" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" font-weight="700" fill="#000">C<tspan dy="2.5" font-size="9.5">O</tspan></text>`;
+  s += capH(462, 352, '', '0.01 μF', 'right');
+
+  // 底部 1脚 (GND) 及公共地线 y=404
+  s += wire([[330, 336], [330, 404]], 1.8);
+  s += `<text x="324" y="351" text-anchor="end" font-family="${SVG_FONT_SERIF}" font-size="12.5" fill="#000">1</text>`;
+  s += `<text x="330" y="328" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="12" font-weight="700" fill="#000">GND</text>`;
+  s += wire([[155, 404], [462, 404]], 1.8);
+  s += dot(330, 404);
+  s += gndSymbol(330, 404, 10);
+
+  s += `<text x="320" y="452" text-anchor="middle" font-family="${SVG_FONT_SERIF}" font-size="14.5" font-weight="700" fill="#000">图 7.38  555 构成的单稳态触发器标准电路图</text>`;
+  s += `</svg>`;
+  return s;
+}
+
+/* =========================================================================
+   4. 五大零基础实物接线图生成器（实验台插孔防呆版 · 缺口朝左真实DIP排列）
+   ========================================================================= */
+
+// 实物 DIP 芯片绘制助手（缺口朝左，上排 n..half+1，下排 1..half，返回各脚插孔中心坐标）
+function drawPhysicalDIP(x, y, totalPins, chipTitle, pitch = 34) {
+  const half = totalPins / 2;
+  const w = (half - 1) * pitch + 44;
+  const h = 76;
+  const coords = {};
+  let g = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>`;
+  g += `<path d="M ${x} ${y + h/2 - 12} A 12 12 0 0 1 ${x} ${y + h/2 + 12}" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>`;
+  g += `<text x="${x + w/2 + 4}" y="${y + h/2 + 4}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="12.5" font-weight="800" fill="#f8fafc">${chipTitle}</text>`;
+
+  for (let i = 0; i < half; i++) {
+    const px = x + 22 + i * pitch;
+    const pBot = i + 1;
+    const pTop = totalPins - i;
+    coords[pBot] = { x: px, y: y + h + 13 };
+    coords[pTop] = { x: px, y: y - 13 };
+    // 下排插孔
+    g += `<rect x="${px - 9}" y="${y + h}" width="18" height="22" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/>`;
+    g += `<text x="${px}" y="${y + h + 15}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#0f172a">${pBot}</text>`;
+    // 上排插孔
+    g += `<rect x="${px - 9}" y="${y - 22}" width="18" height="22" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/>`;
+    g += `<text x="${px}" y="${y - 7}" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#0f172a">${pTop}</text>`;
+  }
+  return { svg: g, pins: coords, w, h };
+}
+
+function pWire(pts, color, sw = 2.4, dash = '') {
+  const s = pts.map(([x, y]) => `${x},${y}`).join(' ');
+  const da = dash ? ` stroke-dasharray="${dash}"` : '';
+  const [x0, y0] = pts[0], [x1, y1] = pts[pts.length - 1];
+  return `<polyline points="${s}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${da}/>` +
+         `<circle cx="${x0}" cy="${y0}" r="3.4" fill="${color}"/>` +
+         `<circle cx="${x1}" cy="${y1}" r="3.4" fill="${color}"/>`;
+}
+
+// 实验十一 实物防呆接线图 (940 x 565)
+function buildExp11PhysicalSVG(mod = 24) {
+  let s = `<svg viewBox="0 0 940 565" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="940" height="565" fill="#f8fafc"/>`;
+
+  // 顶部 +5V 标题栏 (y=10..34) + 独立插孔母线 (y=44)，杜绝红线压文字
+  s += `<rect x="20" y="10" width="900" height="24" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>`;
+  s += `<text x="32" y="27" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#b91c1c">🔴 实验台 +5V (VCC) 电源排孔（所有红线插在下方红色母线孔）</text>`;
+  s += `<line x1="28" y1="44" x2="912" y2="44" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+
+  // 底部独立 GND 插孔母线 (y=516) + 底部标题栏 (y=528..552)，杜绝黑线压文字
+  s += `<line x1="28" y1="516" x2="912" y2="516" stroke="#334155" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+  s += `<rect x="20" y="528" width="900" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>`;
+  s += `<text x="32" y="545" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#0f172a">⚫ 实验台 GND (0V) 公共地线排孔（所有黑线插在上方黑色母线孔）</text>`;
+
+  // 实验台上方左右两组 CD4511 译码数码管插孔模块
+  function drawTrainerDisplayModule(x, title) {
+    let g = `<rect x="${x}" y="62" width="216" height="84" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>`;
+    g += `<rect x="${x + 76}" y="68" width="64" height="40" rx="4" fill="#0f172a"/>`;
+    g += `<text x="${x + 108}" y="95" text-anchor="middle" font-family="monospace" font-size="22" font-weight="900" fill="#ef4444">8</text>`;
+    g += `<text x="${x + 12}" y="86" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#334155">${title}</text>`;
+    g += `<text x="${x + 12}" y="102" font-family="${SVG_FONT_SANS}" font-size="10.5" fill="#64748b">(内置CD4511)</text>`;
+    const jacks = [
+      { lbl: 'D(8)', dx: 42 },
+      { lbl: 'C(4)', dx: 86 },
+      { lbl: 'B(2)', dx: 130 },
+      { lbl: 'A(1)', dx: 174 }
+    ];
+    const pts = {};
+    jacks.forEach((jk, idx) => {
+      const jx = x + jk.dx, jy = 132;
+      g += `<circle cx="${jx}" cy="${jy}" r="6.5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>`;
+      g += `<text x="${jx}" y="121" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="800" fill="#065f46">${jk.lbl}</text>`;
+      pts[['D','C','B','A'][idx]] = { x: jx, y: jy };
+    });
+    return { svg: g, pts };
+  }
+
+  const dispTens  = drawTrainerDisplayModule(84,  '十位数码管');
+  const dispUnits = drawTrainerDisplayModule(384, '个位数码管');
+  s += dispTens.svg + dispUnits.svg;
+
+  // 三颗真实 DIP 芯片（全部缺口朝左！）
+  const icTens  = drawPhysicalDIP(52,  268, 16, '十位 · 74LS161（缺口朝左）', 34);
+  const icUnits = drawPhysicalDIP(356, 268, 16, '个位 · 74LS160（缺口朝左）', 34);
+  const ic7400  = drawPhysicalDIP(684, 268, 14, '清零 · 74LS00（缺口朝左）', 33);
+  s += icTens.svg + icUnits.svg + ic7400.svg;
+
+  // 左下角 1Hz 时钟源插孔（插孔圆圈移到文字框右侧外部，零遮挡）
+  s += `<rect x="20" y="426" width="114" height="46" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>`;
+  s += `<text x="77" y="445" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#1e40af">1Hz 脉冲源 CP</text>`;
+  s += `<text x="77" y="462" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" fill="#2563eb">连续脉冲孔 ➡</text>`;
+  const cpJack = { x: 146, y: 450 };
+  s += `<circle cx="${cpJack.x}" cy="${cpJack.y}" r="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>`;
+
+  // 1) 红色 +5V 电源线 (全部接至 y=44 母线，避开右侧说明框)
+  s += pWire([[icTens.pins[16].x, icTens.pins[16].y], [icTens.pins[16].x, 44]], '#dc2626');
+  s += pWire([[icTens.pins[9].x, icTens.pins[9].y], [icTens.pins[9].x, 44]], '#dc2626');
+
+  s += pWire([[icUnits.pins[16].x, icUnits.pins[16].y], [icUnits.pins[16].x, 44]], '#dc2626');
+  s += pWire([[icUnits.pins[10].x, icUnits.pins[10].y], [icUnits.pins[10].x, 53], [icUnits.pins[9].x, 53], [icUnits.pins[9].x, 44]], '#dc2626');
+  s += pWire([[icUnits.pins[9].x, icUnits.pins[9].y], [icUnits.pins[9].x, 53]], '#dc2626');
+  s += pWire([[icUnits.pins[7].x, icUnits.pins[7].y], [icUnits.pins[7].x, 390], [642, 390], [642, 44]], '#dc2626');
+
+  s += pWire([[ic7400.pins[14].x, ic7400.pins[14].y], [ic7400.pins[14].x, 44]], '#dc2626');
+
+  // 2) 黑色 GND 地线 (全部接至 y=516 母线)
+  [3,4,5,6,8].forEach(p => {
+    s += pWire([[icTens.pins[p].x, icTens.pins[p].y], [icTens.pins[p].x, 516]], '#334155', 2.0);
+    s += pWire([[icUnits.pins[p].x, icUnits.pins[p].y], [icUnits.pins[p].x, 516]], '#334155', 2.0);
+  });
+  s += pWire([[ic7400.pins[7].x, ic7400.pins[7].y], [ic7400.pins[7].x, 516]], '#334155', 2.2);
+
+  // 3) 绿色 BCD 译码显示线: 11->D, 12->C, 13->B, 14->A
+  [['D',11],['C',12],['B',13],['A',14]].forEach(([k, p], idx) => {
+    const midY = 176 + idx * 9;
+    s += pWire([[icTens.pins[p].x, icTens.pins[p].y], [icTens.pins[p].x, midY], [dispTens.pts[k].x, midY], [dispTens.pts[k].x, dispTens.pts[k].y]], '#059669', 2.1);
+    s += pWire([[icUnits.pins[p].x, icUnits.pins[p].y], [icUnits.pins[p].x, midY], [dispUnits.pts[k].x, midY], [dispUnits.pts[k].x, dispUnits.pts[k].y]], '#059669', 2.1);
+  });
+
+  // 4) 紫色同步级联进位线: 个位 15(RCO) -> 十位 10(ET) & 7(EP)
+  s += pWire([
+    [icUnits.pins[15].x, icUnits.pins[15].y],
+    [icUnits.pins[15].x, 224],
+    [icTens.pins[10].x, 224],
+    [icTens.pins[10].x, icTens.pins[10].y]
+  ], '#7c3aed', 2.6);
+  s += pWire([
+    [icTens.pins[10].x, 224],
+    [338, 224],
+    [338, 384],
+    [icTens.pins[7].x, 384],
+    [icTens.pins[7].x, icTens.pins[7].y]
+  ], '#7c3aed', 2.6);
+
+  // 5) 蓝色 CP 时钟并联线: 1Hz -> 十位2脚 & 个位2脚（十位2脚先在 y=412 横移至 x=146 再接 cpJack，完美绕开文字框！）
+  s += pWire([[cpJack.x, cpJack.y], [cpJack.x, 412], [icTens.pins[2].x, 412], [icTens.pins[2].x, icTens.pins[2].y]], '#2563eb', 2.6);
+  s += pWire([[cpJack.x, 450], [icUnits.pins[2].x, 450], [icUnits.pins[2].x, icUnits.pins[2].y]], '#2563eb', 2.6);
+
+  // 6) 橙色异步清零输出线: 74LS00 3脚 -> 个位1脚 & 十位1脚
+  s += pWire([
+    [ic7400.pins[3].x, ic7400.pins[3].y],
+    [ic7400.pins[3].x, 486],
+    [icTens.pins[1].x, 486],
+    [icTens.pins[1].x, icTens.pins[1].y]
+  ], '#ea580c', 2.6);
+  s += pWire([[icUnits.pins[1].x, 486], [icUnits.pins[1].x, icUnits.pins[1].y]], '#ea580c', 2.6);
+
+  // 7) 清零门输入反馈线：沿 74LS00 左侧空白走线槽 (x=656, x=668) 下行再上接 1/2 脚，绝不穿过芯片塑封体！
+  s += pWire([
+    [icTens.pins[13].x, icTens.pins[13].y],
+    [icTens.pins[13].x, 154],
+    [668, 154],
+    [668, 404],
+    [ic7400.pins[2].x, 404],
+    [ic7400.pins[2].x, ic7400.pins[2].y]
+  ], '#0284c7', 2.5);
+
+  if (mod === 24) {
+    s += pWire([
+      [icUnits.pins[12].x, icUnits.pins[12].y],
+      [icUnits.pins[12].x, 164],
+      [655, 164],
+      [655, 420],
+      [ic7400.pins[1].x, 420],
+      [ic7400.pins[1].x, ic7400.pins[1].y]
+    ], '#db2777', 3.0);
+    s += `<rect x="720" y="64" width="202" height="72" rx="8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.8"/>`;
+    s += `<text x="730" y="85" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#9d174d">🟣 24进制清零接法：</text>`;
+    s += `<text x="730" y="104" font-family="${SVG_FONT_SANS}" font-size="11" fill="#831843">• 74LS00 ①脚 → 个位160 ⑫脚</text>`;
+    s += `<text x="730" y="122" font-family="${SVG_FONT_SANS}" font-size="11" fill="#831843">• 74LS00 ②脚 → 十位161 ⑬脚</text>`;
+  } else {
+    s += pWire([
+      [icTens.pins[14].x, icTens.pins[14].y],
+      [icTens.pins[14].x, 144],
+      [655, 144],
+      [655, 420],
+      [ic7400.pins[1].x, 420],
+      [ic7400.pins[1].x, ic7400.pins[1].y]
+    ], '#db2777', 3.2, '7,4');
+    s += `<rect x="720" y="64" width="202" height="72" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>`;
+    s += `<text x="730" y="85" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#92400e">🔥 30进制仅改这1根粉线：</text>`;
+    s += `<text x="730" y="104" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="700" fill="#78350f">• 74LS00 ①脚 → 十位161 ⑭脚</text>`;
+    s += `<text x="730" y="122" font-family="${SVG_FONT_SANS}" font-size="11" fill="#78350f">• 其余所有导线一根不动！</text>`;
+  }
+
+  s += `</svg>`;
+  return s;
+}
+
+// 实验十二 作业1：555 功能验证 实物插孔防呆图 (680 x 410)
+function buildExp12_1PhysicalSVG() {
+  let s = `<svg viewBox="0 0 680 410" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="680" height="410" fill="#f8fafc"/>`;
+
+  // +5V 与 GND 排孔（标题与插孔母线分离）
+  s += `<rect x="20" y="10" width="640" height="24" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>`;
+  s += `<text x="32" y="27" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#b91c1c">🔴 实验台 +5V 电源排孔</text>`;
+  s += `<line x1="28" y1="42" x2="652" y2="42" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="6,4"/>`;
+
+  s += `<line x1="28" y1="364" x2="652" y2="364" stroke="#334155" stroke-width="2.4" stroke-dasharray="6,4"/>`;
+  s += `<rect x="20" y="374" width="640" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>`;
+  s += `<text x="32" y="391" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#0f172a">⚫ 实验台 GND 地线排孔</text>`;
+
+  // 中央 8 脚 NE555 (缺口朝左！上排 8,7,6,5；下排 1,2,3,4)
+  const ic = drawPhysicalDIP(250, 166, 8, 'NE555（缺口朝左）', 46);
+  s += ic.svg;
+
+  // 左侧实验台逻辑电平开关区 K1, K2, K3
+  s += `<rect x="30" y="116" width="146" height="178" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>`;
+  s += `<text x="103" y="137" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#1e293b">实验台 0/1 逻辑开关</text>`;
+  const swY = { K1: 166, K2: 212, K3: 258 };
+  [['K1 (接4脚)', 166], ['K2 (接6脚)', 212], ['K3 (接2脚)', 258]].forEach(([lbl, sy]) => {
+    s += `<text x="42" y="${sy + 4}" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="700" fill="#334155">${lbl}</text>`;
+    s += `<circle cx="156" cy="${sy}" r="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>`;
+  });
+
+  // 右侧实验台 LED 电平指示灯插孔区 LED1, LED2
+  s += `<rect x="502" y="132" width="150" height="148" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>`;
+  s += `<text x="577" y="154" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#1e293b">实验台 LED 指示灯区</text>`;
+  s += `<circle cx="524" cy="190" r="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>`;
+  s += `<text x="540" y="194" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#065f46">LED2 孔 (看7脚)</text>`;
+  s += `<circle cx="524" cy="242" r="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>`;
+  s += `<text x="540" y="246" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#991b1b">LED1 孔 (看3脚)</text>`;
+
+  // 8脚 -> +5V(y=42), 1脚 -> GND(y=364)
+  s += pWire([[ic.pins[8].x, ic.pins[8].y], [ic.pins[8].x, 42]], '#dc2626', 2.6);
+  s += pWire([[ic.pins[1].x, ic.pins[1].y], [ic.pins[1].x, 364]], '#334155', 2.6);
+
+  // 7脚 -> 10kΩ 上拉电阻到 +5V + 分支去 LED2
+  const x7 = ic.pins[7].x;
+  s += pWire([[x7, ic.pins[7].y], [x7, 114]], '#059669', 2.5);
+  s += `<rect x="${x7 - 9}" y="70" width="18" height="38" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>`;
+  s += `<text x="${x7 + 14}" y="93" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#92400e">10kΩ上拉</text>`;
+  s += pWire([[x7, 70], [x7, 42]], '#dc2626', 2.4);
+  s += pWire([[x7, 118], [476, 118], [476, 190], [524, 190]], '#059669', 2.5);
+
+  // 3脚 -> LED1
+  s += pWire([[ic.pins[3].x, ic.pins[3].y], [ic.pins[3].x, 308], [486, 308], [486, 242], [524, 242]], '#ea580c', 2.6);
+
+  // K1 -> 4脚, K2 -> 6脚, K3 -> 2脚
+  s += pWire([[156, swY.K1], [218, swY.K1], [218, 330], [ic.pins[4].x, 330], [ic.pins[4].x, ic.pins[4].y]], '#7c3aed', 2.4);
+  s += pWire([[156, swY.K2], [202, swY.K2], [202, 130], [ic.pins[6].x, 130], [ic.pins[6].x, ic.pins[6].y]], '#2563eb', 2.4);
+  s += pWire([[156, swY.K3], [190, swY.K3], [190, 294], [ic.pins[2].x, 294], [ic.pins[2].x, ic.pins[2].y]], '#0284c7', 2.4);
+
+  // 5脚悬空提示
+  s += `<text x="${ic.pins[5].x + 14}" y="${ic.pins[5].y + 2}" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="800" fill="#64748b">⑤悬空</text>`;
+
+  s += `</svg>`;
+  return s;
+}
+
+// 实验十二 作业2：多谐振荡器 实物插孔防呆图 (720 x 440)
+function buildExp12_2PhysicalSVG() {
+  let s = `<svg viewBox="0 0 720 440" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="720" height="440" fill="#f8fafc"/>`;
+
+  // 标题栏与电源/地插孔母线分离
+  s += `<rect x="20" y="10" width="680" height="24" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>`;
+  s += `<text x="32" y="27" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#b91c1c">🔴 实验台 +5V (VCC) 电源排孔</text>`;
+  s += `<line x1="28" y1="42" x2="692" y2="42" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="6,4"/>`;
+
+  s += `<line x1="28" y1="392" x2="692" y2="392" stroke="#334155" stroke-width="2.4" stroke-dasharray="6,4"/>`;
+  s += `<rect x="20" y="402" width="680" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>`;
+  s += `<text x="32" y="419" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#0f172a">⚫ 实验台 GND 地线排孔（示波器黑鳄鱼夹夹在上方黑线孔！）</text>`;
+
+  // 中央 NE555 (缺口朝左: 上 8,7,6,5 下 1,2,3,4)
+  const ic = drawPhysicalDIP(280, 182, 8, 'NE555（缺口朝左）', 48);
+  s += ic.svg;
+
+  // 8脚 & 4脚 接 +5V(y=42)
+  s += pWire([[ic.pins[8].x, ic.pins[8].y], [ic.pins[8].x, 42]], '#dc2626', 2.6);
+  s += pWire([[ic.pins[4].x, ic.pins[4].y], [ic.pins[4].x, 316], [486, 316], [486, 42]], '#dc2626', 2.5);
+
+  // 1脚 接 GND(y=392)
+  s += pWire([[ic.pins[1].x, ic.pins[1].y], [ic.pins[1].x, 392]], '#334155', 2.6);
+
+  // 左侧定时串联链: +5V -> 三脚电位器R1(100k, ①②短接) -> R2(1k) -> 节点A(去7脚) -> R3(10k) -> 节点B(去6脚和2脚) -> 104电容 -> GND
+  s += `<rect x="46" y="70" width="104" height="50" rx="7" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.8"/>`;
+  s += `<circle cx="98" cy="95" r="13" fill="#fff"/>`;
+  s += `<text x="98" y="83" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="9.5" font-weight="800" fill="#bfdbfe">R1 100kΩ</text>`;
+  s += pWire([[68, 120], [68, 136], [98, 136], [98, 120]], '#dc2626', 2.5); // ①②短接
+  s += pWire([[68, 136], [36, 136], [36, 42]], '#dc2626', 2.5); // 去 +5V
+
+  // ③脚(128,120) 串 R2(1kΩ) 到节点 A (128, 208)
+  s += pWire([[128, 120], [128, 152]], '#0284c7', 2.5);
+  s += `<rect x="118" y="152" width="20" height="40" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>`;
+  s += `<text x="112" y="176" text-anchor="end" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#92400e">R2 1kΩ</text>`;
+  s += pWire([[128, 192], [128, 218]], '#0284c7', 2.5);
+  // 节点A -> 7脚
+  s += pWire([[128, 206], [224, 206], [224, 136], [ic.pins[7].x, 136], [ic.pins[7].x, ic.pins[7].y]], '#0284c7', 2.5);
+
+  // 节点A -> R3(10kΩ) -> 节点B (128, 286)
+  s += `<rect x="118" y="218" width="20" height="40" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>`;
+  s += `<text x="112" y="242" text-anchor="end" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#92400e">R3 10kΩ</text>`;
+  s += pWire([[128, 258], [128, 312]], '#7c3aed', 2.5);
+
+  // 节点B -> 6脚 & 2脚短接
+  s += pWire([[128, 288], [244, 288], [244, 120], [ic.pins[6].x, 120], [ic.pins[6].x, ic.pins[6].y]], '#7c3aed', 2.5);
+  s += pWire([[244, 288], [ic.pins[2].x, 288], [ic.pins[2].x, ic.pins[2].y]], '#7c3aed', 2.5);
+
+  // 节点B -> 104 瓷片电容 (0.1μF) -> GND
+  s += `<ellipse cx="128" cy="332" rx="22" ry="15" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>`;
+  s += `<text x="128" y="336" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="900" fill="#451a03">104</text>`;
+  s += `<text x="98" y="336" text-anchor="end" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="700" fill="#92400e">C(0.1μF)</text>`;
+  s += pWire([[128, 347], [128, 392]], '#334155', 2.5);
+
+  // 5脚 -> 右侧外道 x=514 -> 103 瓷片电容 (0.01μF) -> GND（与 3 脚橙线完全分道零交叉！）
+  const x5 = ic.pins[5].x;
+  s += pWire([[x5, ic.pins[5].y], [x5, 120], [514, 120], [514, 316]], '#059669', 2.4);
+  s += `<ellipse cx="514" cy="334" rx="21" ry="15" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>`;
+  s += `<text x="514" y="338" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="900" fill="#451a03">103</text>`;
+  s += `<text x="540" y="338" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="700" fill="#92400e">0.01μF</text>`;
+  s += pWire([[514, 349], [514, 392]], '#334155', 2.5);
+
+  // 3脚 -> 经 x=468 上行接入宽版示波器 CH1 探头框左侧 (542, 192)，完全避开 103 电容！
+  s += pWire([[ic.pins[3].x, ic.pins[3].y], [ic.pins[3].x, 294], [468, 294], [468, 192], [542, 192]], '#ea580c', 2.8);
+  s += `<rect x="542" y="164" width="154" height="56" rx="8" fill="#0f172a" stroke="#facc15" stroke-width="2"/>`;
+  s += `<text x="619" y="186" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#facc15">📺 示波器 CH1 探头</text>`;
+  s += `<text x="619" y="206" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11" fill="#e2e8f0">钩3脚 u_o1 · 夹子夹GND</text>`;
+
+  s += `</svg>`;
+  return s;
+}
+
+// 实验十二 作业3：单稳态触发器 实物插孔防呆图 (720 x 440)
+function buildExp12_3PhysicalSVG() {
+  let s = `<svg viewBox="0 0 720 440" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<rect width="720" height="440" fill="#f8fafc"/>`;
+
+  s += `<rect x="20" y="10" width="680" height="24" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>`;
+  s += `<text x="32" y="27" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#b91c1c">🔴 实验台 +5V (VCC) 电源排孔</text>`;
+  s += `<line x1="28" y1="42" x2="692" y2="42" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="6,4"/>`;
+
+  s += `<line x1="28" y1="392" x2="692" y2="392" stroke="#334155" stroke-width="2.4" stroke-dasharray="6,4"/>`;
+  s += `<rect x="20" y="402" width="680" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>`;
+  s += `<text x="32" y="419" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#0f172a">⚫ 实验台 GND 地线排孔（信号源地夹 & 示波器地夹均夹上方黑线孔！）</text>`;
+
+  const ic = drawPhysicalDIP(280, 182, 8, 'NE555（缺口朝左）', 48);
+  s += ic.svg;
+
+  // 8脚 & 4脚 接 +5V(y=42)；1脚 接 GND(y=392)
+  s += pWire([[ic.pins[8].x, ic.pins[8].y], [ic.pins[8].x, 42]], '#dc2626', 2.6);
+  s += pWire([[ic.pins[4].x, ic.pins[4].y], [ic.pins[4].x, 316], [486, 316], [486, 42]], '#dc2626', 2.5);
+  s += pWire([[ic.pins[1].x, ic.pins[1].y], [ic.pins[1].x, 392]], '#334155', 2.6);
+
+  // 左侧定时支路: +5V -> R1(22kΩ) -> 节点(连7脚与6脚) -> 104电容(0.1μF) -> GND
+  s += pWire([[120, 42], [120, 92]], '#dc2626', 2.5);
+  s += `<rect x="110" y="92" width="20" height="48" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>`;
+  s += `<text x="104" y="120" text-anchor="end" font-family="${SVG_FONT_SANS}" font-size="12" font-weight="800" fill="#92400e">R1 22kΩ</text>`;
+  s += pWire([[120, 140], [120, 300]], '#7c3aed', 2.6);
+
+  // 7脚与6脚短接并连到节点 (120, 142)
+  s += pWire([[120, 142], [ic.pins[7].x, 142], [ic.pins[7].x, ic.pins[7].y]], '#7c3aed', 2.6);
+  s += pWire([[ic.pins[7].x, 142], [ic.pins[6].x, 142], [ic.pins[6].x, ic.pins[6].y]], '#7c3aed', 2.6);
+
+  // 104 电容 -> GND
+  s += `<ellipse cx="120" cy="320" rx="22" ry="15" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>`;
+  s += `<text x="120" y="324" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="900" fill="#451a03">104</text>`;
+  s += `<text x="92" y="324" text-anchor="end" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="700" fill="#92400e">C(0.1μF)</text>`;
+  s += pWire([[120, 335], [120, 392]], '#334155', 2.5);
+
+  // 2脚独立接信号发生器 u_i (250~300Hz) + 示波器 CH1（蓝线精准接入右侧圆插孔，零悬空）
+  s += `<rect x="150" y="302" width="164" height="56" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>`;
+  s += `<text x="230" y="324" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#1e40af">⚡ 信号源 u_i (250~300Hz)</text>`;
+  s += `<text x="230" y="344" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11" font-weight="700" fill="#b45309">+ 示波器 CH1 同钩 ②脚</text>`;
+  s += `<circle cx="314" cy="330" r="5.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>`;
+  s += pWire([[ic.pins[2].x, ic.pins[2].y], [ic.pins[2].x, 330], [314, 330]], '#2563eb', 2.8);
+
+  // 5脚 -> 右侧外道 x=514 -> 103 电容 -> GND
+  const x5 = ic.pins[5].x;
+  s += pWire([[x5, ic.pins[5].y], [x5, 120], [514, 120], [514, 316]], '#059669', 2.4);
+  s += `<ellipse cx="514" cy="334" rx="21" ry="15" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>`;
+  s += `<text x="514" y="338" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="900" fill="#451a03">103</text>`;
+  s += pWire([[514, 349], [514, 392]], '#334155', 2.5);
+
+  // 3脚 -> 经 x=468 上行接入宽版示波器 CH2 探头框左侧 (542, 192)，完全避开 103 电容！
+  s += pWire([[ic.pins[3].x, ic.pins[3].y], [ic.pins[3].x, 294], [468, 294], [468, 192], [542, 192]], '#ea580c', 2.8);
+  s += `<rect x="542" y="160" width="156" height="62" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>`;
+  s += `<text x="620" y="182" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="11.5" font-weight="800" fill="#22d3ee">📺 示波器 CH2 探头</text>`;
+  s += `<text x="620" y="200" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" fill="#e2e8f0">钩3脚 u_o2 · 测 +Width</text>`;
+  s += `<text x="620" y="215" text-anchor="middle" font-family="${SVG_FONT_SANS}" font-size="10.5" font-weight="700" fill="#6ee7b7">理论脉宽 ≈ 2.42ms</text>`;
+
+  s += `</svg>`;
+  return s;
+}
+/* =========================================================================
+   5. 双模式电路图切换、全屏缩放查看器 & 3x 高清白底 PNG 导出
+   ========================================================================= */
+const circuitState = {
+  exp11Mod: 24,
+  views: { exp11: 'std', exp12_1: 'std', exp12_2: 'std', exp12_3: 'std' },
+  modalKey: 'exp11',
+  modalZoom: 100
+};
+
+function getCircuitSVGAndMeta(key) {
+  const mode = circuitState.views[key];
+  if (key === 'exp11') {
+    const m = circuitState.exp11Mod;
+    if (mode === 'std') {
+      return {
+        svg: buildExp11StandardSVG(m),
+        title: `实验十一 · ${m}进制简易数字计时器 · 书面标准原理图`,
+        caption: `当前展示：${m === 24 ? '二十四' : '三十'}进制书面标准原理图（纯白底黑线 · 严格遵循 GB 国标矩形电阻/上划线非号/实心节点规范）`,
+        filename: `实验十一_${m}进制计时器_书面标准原理图.png`,
+        baseWidth: 920
+      };
+    } else {
+      return {
+        svg: buildExp11PhysicalSVG(m),
+        title: `实验十一 · ${m}进制简易数字计时器 · 零基础实物接线图`,
+        caption: `当前展示：${m === 24 ? '二十四' : '三十'}进制实验台实物防呆接线图（所有芯片半圆缺口朝左 · 彩线对应真实插孔位置）`,
+        filename: `实验十一_${m}进制计时器_实物防呆接线图.png`,
+        baseWidth: 940
+      };
+    }
+  }
+  if (key === 'exp12_1') {
+    return mode === 'std' ? {
+      svg: buildExp12_1StandardSVG(),
+      title: '实验十二 作业1 · 555 功能验证 · 书面标准原理图',
+      caption: '当前展示：555 功能验证书面标准电路图（含 7 脚 10kΩ 上拉电阻与双 LED 观测点）',
+      filename: '实验十二_作业1_555功能验证_书面标准原理图.png',
+      baseWidth: 680
+    } : {
+      svg: buildExp12_1PhysicalSVG(),
+      title: '实验十二 作业1 · 555 功能验证 · 零基础实物接线图',
+      caption: '当前展示：555 功能验证实物插孔防呆图（NE555 缺口朝左：上排 8-7-6-5，下排 1-2-3-4）',
+      filename: '实验十二_作业1_555功能验证_实物防呆接线图.png',
+      baseWidth: 680
+    };
+  }
+  if (key === 'exp12_2') {
+    return mode === 'std' ? {
+      svg: buildExp12_2StandardSVG(),
+      title: '实验十二 作业2 · 图 7.37 多谐振荡器 · 书面标准原理图',
+      caption: '当前展示：教材图 7.37 多谐振荡器书面标准原理图（R1=100kΩ电位器滑动端与上端短接，R2=1kΩ，R3=10kΩ，C=0.1μF）',
+      filename: '实验十二_作业2_图7.37多谐振荡器_书面标准原理图.png',
+      baseWidth: 640
+    } : {
+      svg: buildExp12_2PhysicalSVG(),
+      title: '实验十二 作业2 · 多谐振荡器 · 零基础实物接线图',
+      caption: '当前展示：多谐振荡器实物插孔防呆图（三脚电位器①②短接连+5V，104接2/6脚，103接5脚）',
+      filename: '实验十二_作业2_多谐振荡器_实物防呆接线图.png',
+      baseWidth: 700
+    };
+  }
+  // exp12_3
+  return mode === 'std' ? {
+    svg: buildExp12_3StandardSVG(),
+    title: '实验十二 作业3 · 图 7.38 单稳态触发器 · 书面标准原理图',
+    caption: '当前展示：教材图 7.38 单稳态触发器书面标准原理图（R1=22kΩ，7与6脚短接，C=0.1μF，2脚输入 u_i，3脚输出 u_o2）',
+    filename: '实验十二_作业3_图7.38单稳态触发器_书面标准原理图.png',
+    baseWidth: 640
+  } : {
+    svg: buildExp12_3PhysicalSVG(),
+    title: '实验十二 作业3 · 单稳态触发器 · 零基础实物接线图',
+    caption: '当前展示：单稳态触发器实物插孔防呆图（7与6脚短接，2脚独立接 250~300Hz 信号源与示波器 CH1）',
+    filename: '实验十二_作业3_单稳态触发器_实物防呆接线图.png',
+    baseWidth: 700
+  };
+}
+
+function renderCircuitPanel(key) {
+  const idMap = {
+    exp11:   ['viewportExp11',   'captionExp11',   'tabExp11Std',   'tabExp11Phy'],
+    exp12_1: ['viewportExp12_1', 'captionExp12_1', 'tabExp12_1Std', 'tabExp12_1Phy'],
+    exp12_2: ['viewportExp12_2', 'captionExp12_2', 'tabExp12_2Std', 'tabExp12_2Phy'],
+    exp12_3: ['viewportExp12_3', 'captionExp12_3', 'tabExp12_3Std', 'tabExp12_3Phy']
+  };
+  const [vpId, capId, stdBtnId, phyBtnId] = idMap[key];
+  const meta = getCircuitSVGAndMeta(key);
+  document.getElementById(vpId).innerHTML = meta.svg;
+  document.getElementById(capId).textContent = meta.caption;
+
+  const isStd = circuitState.views[key] === 'std';
+  const stdBtn = document.getElementById(stdBtnId);
+  const phyBtn = document.getElementById(phyBtnId);
+  stdBtn.className = 'seg-btn' + (isStd ? ' active' : '');
+  phyBtn.className = 'seg-btn' + (!isStd ? ' active-physical' : '');
+}
+
+function setCircuitView(key, viewMode) {
+  circuitState.views[key] = viewMode;
+  renderCircuitPanel(key);
+}
+
+function openDiagramModal(key) {
+  circuitState.modalKey = key;
+  circuitState.modalZoom = 100;
+  const meta = getCircuitSVGAndMeta(key);
+  document.getElementById('modalDiagramTitle').textContent = meta.title;
+  const holder = document.getElementById('modalSvgHolder');
+  holder.innerHTML = meta.svg;
+  holder.style.width = meta.baseWidth + 'px';
+  document.getElementById('modalZoomLabel').textContent = '100%';
+  document.getElementById('diagramModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDiagramModal() {
+  document.getElementById('diagramModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function zoomModal(delta) {
+  if (delta === 0) circuitState.modalZoom = 100;
+  else circuitState.modalZoom = Math.min(250, Math.max(50, circuitState.modalZoom + delta));
+  const meta = getCircuitSVGAndMeta(circuitState.modalKey);
+  const w = Math.round(meta.baseWidth * (circuitState.modalZoom / 100));
+  document.getElementById('modalSvgHolder').style.width = w + 'px';
+  document.getElementById('modalZoomLabel').textContent = circuitState.modalZoom + '%';
+}
+
+function exportCurrentModalPNG() {
+  exportDiagramPNG(circuitState.modalKey);
+}
+
+function exportDiagramPNG(key) {
+  const meta = getCircuitSVGAndMeta(key);
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(meta.svg, 'image/svg+xml');
+  const svgEl = doc.documentElement;
+  const vb = (svgEl.getAttribute('viewBox') || '0 0 800 500').split(/\s+/).map(Number);
+  const w = vb[2] || 800, h = vb[3] || 500;
+  const scale = 3; // 3倍超清印刷分辨率
+  svgEl.setAttribute('width', w * scale);
+  svgEl.setAttribute('height', h * scale);
+
+  const svgStr = new XMLSerializer().serializeToString(svgEl);
+  const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = function () {
+    const canvas = document.createElement('canvas');
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+
+    const a = document.createElement('a');
+    a.download = meta.filename;
+    a.href = canvas.toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('✅ 已导出高清白底 PNG：' + meta.filename);
+  };
+  img.onerror = function () {
+    URL.revokeObjectURL(url);
+    showToast('⚠️ 导出失败，请长按全屏电路图保存');
+  };
+  img.src = url;
+}
+
+/* =========================================================================
+   6. 模块 2：双数码管计数器仿真 & 9 步本地自动保存接线清单
+   ========================================================================= */
+const SEG_MAP = {
+  0: [1,1,1,1,1,1,0],
+  1: [0,1,1,0,0,0,0],
+  2: [1,1,0,1,1,0,1],
+  3: [1,1,1,1,0,0,1],
+  4: [0,1,1,0,0,1,1],
+  5: [1,0,1,1,0,1,1],
+  6: [1,0,1,1,1,1,1],
+  7: [1,1,1,0,0,0,0],
+  8: [1,1,1,1,1,1,1],
+  9: [1,1,1,1,0,1,1]
+};
+
+function buildSevenSegSVG(digit, isTransient = false) {
+  const segs = SEG_MAP[digit] || [0,0,0,0,0,0,0];
+  const onColor = isTransient ? '#f59e0b' : '#ef4444';
+  const offColor = '#1e293b';
+  const polys = [
+    '18,10 54,10 48,16 24,16',   // a
+    '56,12 56,46 50,42 50,18',   // b
+    '56,52 56,86 50,80 50,56',   // c
+    '18,88 54,88 48,82 24,82',   // d
+    '16,52 22,56 22,80 16,86',   // e
+    '16,12 22,18 22,42 16,46',   // f
+    '19,49 24,45 48,45 53,49 48,53 24,53' // g
+  ];
+  let s = `<svg width="72" height="98" viewBox="0 0 72 98" xmlns="http://www.w3.org/2000/svg">`;
+  polys.forEach((pts, i) => {
+    const c = segs[i] ? onColor : offColor;
+    s += `<polygon points="${pts}" fill="${c}"/>`;
+  });
+  s += `</svg>`;
+  return s;
+}
+
+let counterVal = 0;
+let autoClockTimer = null;
+let transientTimeout = null;
+
+function toBCD4(n) {
+  return ((n & 8) ? '1' : '0') + ((n & 4) ? '1' : '0') + ((n & 2) ? '1' : '0') + ((n & 1) ? '1' : '0');
+}
+
+function renderCounterDisplay(displayVal, isTransient = false) {
+  const tens = Math.floor(displayVal / 10);
+  const units = displayVal % 10;
+  document.getElementById('segTensSvg').innerHTML = buildSevenSegSVG(tens, isTransient);
+  document.getElementById('segUnitsSvg').innerHTML = buildSevenSegSVG(units, isTransient);
+  document.getElementById('bcdTensText').textContent = `QD QC QB QA = ${toBCD4(tens)}`;
+  document.getElementById('bcdUnitsText').textContent = `QD QC QB QA = ${toBCD4(units)}`;
+}
+
+function setCounterMod(mod) {
+  circuitState.exp11Mod = mod;
+  document.getElementById('btnMod24').classList.toggle('active', mod === 24);
+  document.getElementById('btnMod30').classList.toggle('active', mod === 30);
+  renderCircuitPanel('exp11');
+
+  document.getElementById('simModLabel').textContent = mod === 24
+    ? '24 进制计时器 (00 ~ 23)'
+    : '30 进制秒计时器 (00 ~ 29)';
+  document.getElementById('simResetFormula').textContent = mod === 24
+    ? '清零条件：十位 QB(13脚)=1 且 个位 QC(12脚)=1 → 74LS00(3脚)=0 → 两片 RD非(1脚)异步置零'
+    : '清零条件：十位 QB(13脚)=1 且 十位 QA(14脚)=1 → 74LS00(3脚)=0 → 两片 RD非(1脚)异步置零';
+  document.getElementById('nearRolloverNum').textContent = mod === 24 ? '22' : '28';
+
+  resetCounterSim();
+}
+
+function stepCounterPulse() {
+  if (transientTimeout) {
+    clearTimeout(transientTimeout);
+    transientTimeout = null;
+  }
+  const mod = circuitState.exp11Mod;
+  const next = counterVal + 1;
+  const banner = document.getElementById('transientBanner');
+
+  if (next >= mod) {
+    // 演示微秒级瞬态 24 或 30 -> 立即异步清零为 00
+    renderCounterDisplay(mod, true);
+    banner.className = 'transient-banner flash';
+    banner.innerHTML = mod === 24
+      ? `⚡ <strong>捕捉到微秒级过渡瞬态 24 (0010 0100)！</strong> 十位 QB=1 且 个位 QC=1 → 74LS00 输出 0 → 立即异步清零回 <strong>00</strong>！`
+      : `⚡ <strong>捕捉到微秒级过渡瞬态 30 (0011 0000)！</strong> 十位 QB=1 且 十位 QA=1 → 74LS00 输出 0 → 立即异步清零回 <strong>00</strong>！`;
+    counterVal = 0;
+    transientTimeout = setTimeout(() => {
+      renderCounterDisplay(0, false);
+      transientTimeout = null;
+    }, 450);
+  } else {
+    counterVal = next;
+    renderCounterDisplay(counterVal, false);
+    banner.className = 'transient-banner';
+    const rcoNote = (counterVal % 10 === 9)
+      ? `（注意：当前个位已达 9，个位 15 脚 RCO=1，通知十位在下一脉冲同步 +1！）`
+      : '';
+    banner.innerHTML = `<span>当前计数值：<strong>${String(counterVal).padStart(2, '0')}</strong> ${rcoNote}</span>`;
+  }
+}
+
+function toggleAutoClock() {
+  const btn = document.getElementById('btnAutoClock');
+  const status = document.getElementById('simAutoStatus');
+  if (autoClockTimer) {
+    clearInterval(autoClockTimer);
+    autoClockTimer = null;
+    btn.textContent = '▶️ 开启 1Hz 自动计数';
+    status.textContent = '手动单步模式';
+  } else {
+    autoClockTimer = setInterval(stepCounterPulse, 1000);
+    btn.textContent = '⏸️ 暂停自动计数';
+    status.textContent = '1Hz 自动运行中';
+  }
+}
+
+function jumpNearRollover() {
+  if (transientTimeout) { clearTimeout(transientTimeout); transientTimeout = null; }
+  counterVal = circuitState.exp11Mod === 24 ? 22 : 28;
+  renderCounterDisplay(counterVal, false);
+  const banner = document.getElementById('transientBanner');
+  banner.className = 'transient-banner';
+  banner.innerHTML = `<span>🎯 已跳至 <strong>${counterVal}</strong>！请再连按 2 次「单步 CP 脉冲 (+1)」观察 <strong>${counterVal} → ${counterVal + 1} → (瞬态${counterVal + 2}) → 00</strong>！</span>`;
+}
+
+function resetCounterSim() {
+  if (transientTimeout) { clearTimeout(transientTimeout); transientTimeout = null; }
+  counterVal = 0;
+  renderCounterDisplay(0, false);
+  const banner = document.getElementById('transientBanner');
+  banner.className = 'transient-banner';
+  banner.innerHTML = `<span>🔄 已异步清零至 <strong>00</strong>。点击「单步脉冲」或「开启 1Hz 自动计数」体验完整流程。</span>`;
+}
+
+// 9 步保姆级超细化逐根插线勾选清单 (localStorage 持久化)
+const EXP11_STEPS = [
+  `<strong>【断电摆好 3 颗芯片 · 认准型号别拿混】</strong><span class="wire-count-pill">0 根线</span>
+   <ul class="step-sublist">
+     <li>先按灭实验台电源总开关（确保处于 <strong>OFF 断电</strong> 状态）；</li>
+     <li>用手机相机放大看清芯片背上的白字型号：<strong>左边放 <code>74LS161</code>（十位，16脚）</strong>、<strong>中间放 <code>74LS160</code>（个位，16脚）</strong>、<strong>右边放 <code>74LS00</code>（清零门，14脚，比前两颗短一截）</strong>；</li>
+     <li><strong>三颗芯片的半圆缺口全部朝左！</strong> 面包板必须骑跨中间凹槽按紧；若用实验台 16 脚锁紧座，右边的 74LS00 必须<strong>靠最左端第 1 列对齐顶头插</strong>，最右边空出上下各 1 个孔千万别插线！</li>
+   </ul>`,
+  `<strong>【接 3 颗芯片的 +5V 电源与 GND 地线】</strong><span class="wire-count-pill">共 6 根线</span>
+   <ul class="step-sublist">
+     <li><strong>插 3 根红线到 <code>+5V</code></strong>：① 左 74LS161 左上角第1个脚（<strong>16脚</strong>）→ <code>+5V</code>；② 中 74LS160 左上角第1个脚（<strong>16脚</strong>）→ <code>+5V</code>；③ 右 74LS00 左上角第1个脚（<strong>14脚</strong>，注意它是14脚芯片！）→ <code>+5V</code>；</li>
+     <li><strong>插 3 根黑线到 <code>GND</code></strong>：④ 左 74LS161 右下角最后1个脚（<strong>8脚</strong>）→ <code>GND</code>；⑤ 中 74LS160 右下角最后1个脚（<strong>8脚</strong>）→ <code>GND</code>；⑥ 右 74LS00 右下角最后1个脚（<strong>7脚</strong>）→ <code>GND</code>。</li>
+   </ul>`,
+  `<strong>【锁死两片计数器的置数端 9脚 与预置端 3~6脚】</strong><span class="wire-count-pill">共 10 根线</span>
+   <ul class="step-sublist">
+     <li><strong>插 2 根线到 <code>+5V</code>（最容易漏！）</strong>：左 74LS161 <strong>右上角第1个脚（9脚 LD非）</strong> → <code>+5V</code>；中 74LS160 <strong>右上角第1个脚（9脚 LD非）</strong> → <code>+5V</code>（漏接会卡死在 00 不走字！）；</li>
+     <li><strong>把两片的 3、4、5、6 脚全部接 <code>GND</code></strong>：找到左 74LS161 下排左起第 <strong>3、4、5、6</strong> 个脚，全部插到 <code>GND</code>；同样找到中 74LS160 下排左起第 <strong>3、4、5、6</strong> 个脚，全部插到 <code>GND</code>（若地线孔不够，可用短线把 3连4→4连5→5连6→最后从6插1根去 GND）。</li>
+   </ul>`,
+  `<strong>【并联两片计数器的时钟脉冲 CP（2脚）】</strong><span class="wire-count-pill">共 2 根线</span>
+   <ul class="step-sublist">
+     <li>第 1 根线：一头插实验台脉冲源区标着 <strong><code>1Hz</code></strong> 的连续脉冲输出孔，另一头插 <strong>左 74LS161 下排左起第 2 个脚（2脚 CP）</strong>；</li>
+     <li>第 2 根线：一头插刚才 <strong>左 74LS161 的 2 脚</strong>（同竖列空孔或插头屁股后面的叠插孔），另一头插 <strong>中 74LS160 下排左起第 2 个脚（2脚 CP）</strong>。</li>
+   </ul>`,
+  `<strong>【接“逢十进一”同步级联进位线】</strong><span class="wire-count-pill">共 4 根线</span>
+   <ul class="step-sublist">
+     <li><strong>让个位持续计数（2根接 +5V）</strong>：中 74LS160 <strong>下排左起第 7 个脚（7脚 EP）</strong> → <code>+5V</code>；中 74LS160 <strong>上排右起第 2 个脚（10脚 ET）</strong> → <code>+5V</code>；</li>
+     <li><strong>把个位进位送到十位（2根线）</strong>：先用 1 根短线把 <strong>左 74LS161 的 7 脚</strong>（下排左起第7）和它自家的 <strong>10 脚</strong>（上排右起第2）连起来；再用 1 根线从这个 7/10 脚插到 <strong>中 74LS160 上排左起第 2 个脚（15脚 RCO）</strong>！（左 161 自家的 15 脚空着不插）。</li>
+   </ul>`,
+  `<strong>【接右边“个位数码管” 4 根显示线】</strong><span class="wire-count-pill">共 4 根线</span>
+   <ul class="step-sublist">
+     <li>在中 74LS160 的<strong>上排</strong>从左往右数：第1是16脚、第2是15脚，接着<strong>上排左起第 3、4、5、6 个脚依次就是 <code>14(QA)、13(QB)、12(QC)、11(QD)</code></strong>！</li>
+     <li>拿 4 根线对号入座插到实验台<strong>右边那位</strong>数码管底下的 4 个孔：<strong>14脚→<code>A</code>(或1)</strong>、<strong>13脚→<code>B</code>(或2)</strong>、<strong>12脚→<code>C</code>(或4)</strong>、<strong>11脚→<code>D</code>(或8)</strong>（⚠️看清实验台印的字母顺序是 ABCD 还是 DCBA，按字母插别插反！）。</li>
+   </ul>`,
+  `<strong>【接左边“十位数码管” 4 根显示线】</strong><span class="wire-count-pill">共 4 根线</span>
+   <ul class="step-sublist">
+     <li>完全同样的方法，找到左 74LS161 的<strong>上排左起第 3、4、5、6 个脚（14、13、12、11脚）</strong>；</li>
+     <li>依次插到实验台<strong>左边那位</strong>数码管底下的 4 个孔：<strong>14脚→<code>A</code>(1)</strong>、<strong>13脚→<code>B</code>(2)</strong>、<strong>12脚→<code>C</code>(4)</strong>、<strong>11脚→<code>D</code>(8)</strong>。</li>
+   </ul>`,
+  `<strong>【接 24 进制清零门 74LS00 反馈线】</strong><span class="wire-count-pill">共 4 根线</span>
+   <ul class="step-sublist">
+     <li>① 抓个位“4”：从 <strong>中 74LS160 的 12 脚(QC，上排左起第5脚)</strong> 同列空孔/叠插孔再引出 1 根线 → 插到 <strong>右 74LS00 左下角第 1 个脚（1脚）</strong>；</li>
+     <li>② 抓十位“2”：从 <strong>左 74LS161 的 13 脚(QB，上排左起第4脚)</strong> 同列空孔/叠插孔再引出 1 根线 → 插到 <strong>右 74LS00 下排左起第 2 个脚（2脚）</strong>；</li>
+     <li>③④ 发清零指令：从 <strong>右 74LS00 下排左起第 3 个脚（3脚输出端）</strong> 引 1 根线插到 <strong>中 74LS160 左下角第1脚（1脚 RD非）</strong>，再从这里并联 1 根线插到 <strong>左 74LS161 左下角第1脚（1脚 RD非）</strong>！</li>
+   </ul>`,
+  `<strong>【开机前摸温自检 → 验收 24 进制 → 1 根线改 30 进制】</strong><span class="wire-count-pill">通电验收</span>
+   <ul class="step-sublist">
+     <li>打开 <code>+5V</code> 电源开关，先用手指轻触三颗芯片背部确认冰凉不烫；</li>
+     <li>观察双数码管每秒跳 1 下：<code>00 → 01 → … → 09 → 10 → … → 23 → 00</code>！录好 24 进制视频/找老师签字后，<strong>关电按下方黄卡只拔改 1 根线</strong>即可完成 30 进制！</li>
+   </ul>`
+];
+const LS_KEY_EXP11 = 'agy_digilab_exp11_checks_v1';
+
+function loadExp11Checks() {
+  try {
+    const raw = localStorage.getItem(LS_KEY_EXP11);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function saveExp11Checks(arr) {
+  try { localStorage.setItem(LS_KEY_EXP11, JSON.stringify(arr)); } catch (e) {}
+}
+
+// 实验十二 3 个作业的纯零基础手把手勾选清单配置
+const EXTRA_CHECKLISTS = {
+  exp12_1: {
+    lsKey: 'agy_digilab_exp12_1_checks_v1',
+    listId: 'exp12_1CheckList',
+    progId: 'exp12_1CheckProgress',
+    steps: [
+      `<strong>【断电插稳 8 脚 NE555 芯片】</strong><span class="wire-count-pill">认准上排8-7-6-5</span>
+       <ul class="step-sublist">
+         <li>关掉实验台电源！拿起小巧的 8 脚 <code>NE555</code>，<strong>半圆缺口朝左</strong>骑跨在面包板凹槽中间按紧（若插在 16 脚大锁紧座上，<strong>靠最左端顶头对齐插前 4 列</strong>，右边空出的 4 列孔千万别管！）；</li>
+         <li>默念脚位：<strong>下排从左到右是 <code>1、2、3、4</code></strong>；<strong>上排从左到右是 <code>8、7、6、5</code></strong>（左上角是 8 脚，右上角是 5 脚！）。</li>
+       </ul>`,
+      `<strong>【接电源 8脚(+5V) 与地线 1脚(GND)，5脚悬空】</strong><span class="wire-count-pill">2 根线</span>
+       <ul class="step-sublist">
+         <li>拿 1 根红线：从 555 <strong>左上角第 1 个脚（8脚 VCC）</strong> → 插到 <code>+5V</code>；</li>
+         <li>拿 1 根黑线：从 555 <strong>左下角第 1 个脚（1脚 GND）</strong> → 插到 <code>GND</code>；右上角的 <strong>5 脚空着不插任何线</strong>。</li>
+       </ul>`,
+      `<strong>【接 3 个逻辑电平拨动开关 K1、K2、K3】</strong><span class="wire-count-pill">3 根线</span>
+       <ul class="step-sublist">
+         <li>在实验台“逻辑电平开关区”选相邻 3 个开关，从左到右记作 <code>K1、K2、K3</code>：</li>
+         <li>① <code>K1</code> 插孔 → 接 555 <strong>右下角第 4 脚（4脚 RD非）</strong>；② <code>K2</code> 插孔 → 接 555 <strong>上排左起第 3 个脚（6脚 TH）</strong>；③ <code>K3</code> 插孔 → 接 555 <strong>下排左起第 2 个脚（2脚 TR非）</strong>。</li>
+       </ul>`,
+      `<strong>【接 3 脚输出指示灯 LED1】</strong><span class="wire-count-pill">1 根线</span>
+       <ul class="step-sublist">
+         <li>拿 1 根导线：从 555 <strong>下排左起第 3 个脚（3脚 Uo）</strong> → 插到实验台“LED 电平指示灯区”第 1 个灯孔（记为 <code>LED1</code>）。</li>
+       </ul>`,
+      `<strong>【接 7 脚 10kΩ 上拉电阻与指示灯 LED2】</strong><span class="wire-count-pill">1 颗电阻 + 1 根线</span>
+       <ul class="step-sublist">
+         <li>先用万用表 Ω 档量出一颗 <strong><code>10kΩ</code> 电阻</strong>：一条铁腿插在 555 <strong>上排左起第 2 个脚（7脚 TD）同一竖列的空孔</strong>，另一条铁腿直接插进 <strong><code>+5V</code> 红排孔</strong>；</li>
+         <li>再拿 1 根导线：一头也插在刚才 <strong>7 脚同一竖列的另一个空孔</strong>里，另一头插到实验台第 2 个灯孔（记为 <code>LED2</code>）！（若在锁紧座上做，可先把电阻和导线在面包板空白列汇合再引到 7 脚）。</li>
+       </ul>`,
+      `<strong>【通电严格按 1→2→3→4→5 顺序拨开关记录】</strong><span class="wire-count-pill">必按顺序！</span>
+       <ul class="step-sublist">
+         <li>打开 <code>+5V</code> 电源：① 把 <code>K1</code> 拨下(0)，无论 K2/K3 怎么拨，两灯全灭（强制清零）；</li>
+         <li>② 拨成 <code>K1上(1)、K2下(0)、K3下(0)</code> → <strong>LED1、LED2 同时亮起（置1）</strong>；</li>
+         <li>③ <strong>只把 K3 拨上(1)</strong>（此时 1,0,1）→ <strong>两灯继续保持常亮（保持1）</strong>；</li>
+         <li>④ <strong>再把 K2 拨上(1)</strong>（此时 1,1,1）→ <strong>两灯同时熄灭（置0）</strong>；</li>
+         <li>⑤ <strong>只把 K2 拨回下(0)</strong>（此时又是 1,0,1，和第③步开关完全一样！）→ <strong>两灯继续保持熄灭（保持0）</strong>！完美验证双稳态记忆特性！</li>
+       </ul>`
+    ]
+  },
+  exp12_2: {
+    lsKey: 'agy_digilab_exp12_2_checks_v1',
+    listId: 'exp12_2CheckList',
+    progId: 'exp12_2CheckProgress',
+    steps: [
+      `<strong>【断电准备零件：万用表挑好 1kΩ、10kΩ 电阻，找齐 104、103 电容】</strong><span class="wire-count-pill">备料防错</span>
+       <ul class="step-sublist">
+         <li>关掉实验台电源！如果刚做完作业 1，把 555 周围的开关线、LED 线全拔干净，只留芯片在面包板上（半圆缺口朝左）；</li>
+         <li>用万用表 Ω 档量出 <strong>1 颗 <code>1kΩ</code>（R2）</strong> 和 <strong>1 颗 <code>10kΩ</code>（R3）</strong>，再找出印着 <strong><code>104</code>（0.1μF）</strong>、<strong><code>103</code>（0.01μF）</strong> 的两颗小黄瓷片电容，以及蓝色三脚 <strong><code>100kΩ</code> 电位器（R1）</strong>。</li>
+       </ul>`,
+      `<strong>【接双红线供电（8脚和4脚都接+5V！）与 1脚接地】</strong><span class="wire-count-pill">3 根线</span>
+       <ul class="step-sublist">
+         <li>① 左上角 <strong>8脚(VCC)</strong> → 插 <code>+5V</code>；② <strong>右下角 4脚(RD非) 也必须插 <code>+5V</code></strong>（新手漏接 4 脚必出死直线！）；③ 左下角 <strong>1脚(GND)</strong> → 插 <code>GND</code>。</li>
+       </ul>`,
+      `<strong>【5 脚串接 103 滤波电容到地】</strong><span class="wire-count-pill">1 颗 103 电容</span>
+       <ul class="step-sublist">
+         <li>拿起印着 <strong><code>103</code></strong> 的小瓷片电容（不分正负极）：一条腿插在 555 <strong>右上角第 1 个脚（5脚 Co）同一竖列空孔</strong>，另一条腿直接插进 <code>GND</code> 地线排孔。</li>
+       </ul>`,
+      `<strong>【把 2 脚与 6 脚用一根短线搭桥连起来】</strong><span class="wire-count-pill">1 根短线</span>
+       <ul class="step-sublist">
+         <li>拿 1 根导线：一头插在 <strong>下排左起第 2 个脚（2脚）</strong> 同一竖列空孔，另一头跨过芯片插在 <strong>上排左起第 3 个脚（6脚）</strong> 同一竖列空孔。</li>
+       </ul>`,
+      `<strong>【插三脚 100kΩ 电位器 R1（①②脚短接连 +5V）】</strong><span class="wire-count-pill">电位器 + 2 根线</span>
+       <ul class="step-sublist">
+         <li>在芯片左边空白区的面包板上，把三脚电位器插进 <strong>相邻 3 个不同的竖列</strong>（千万别插在同一竖列！）；</li>
+         <li>拿 1 根短线把电位器的 <strong>左边脚①</strong> 和 <strong>中间脚②</strong> 所在竖列连起来，再从这里引 1 根红线插到 <code>+5V</code>！留着<strong>右边脚③那一列</strong>作为出口待接 R2。</li>
+       </ul>`,
+      `<strong>【串入 R2(1kΩ) 到 7 脚，再串 R3(10kΩ) 从 7 脚到 6 脚】</strong><span class="wire-count-pill">2 颗电阻</span>
+       <ul class="step-sublist">
+         <li>拿起 <strong><code>1kΩ</code> 电阻（R2）</strong>：一条腿插在刚才电位器 <strong>右边脚③同一竖列空孔</strong>，另一条腿插到 555 <strong>上排左起第 2 个脚（7脚）同一竖列空孔</strong>；</li>
+         <li>拿起 <strong><code>10kΩ</code> 电阻（R3）</strong>：一条腿也插在 <strong>7 脚同一竖列的另一个空孔</strong>，另一条腿插到旁边 <strong>6 脚（上排左起第3脚）同一竖列空孔</strong>！</li>
+       </ul>`,
+      `<strong>【插主定时电容 104（0.1μF）从 2/6 脚到地】</strong><span class="wire-count-pill">1 颗 104 电容</span>
+       <ul class="step-sublist">
+         <li>拿起印着 <strong><code>104</code></strong> 的瓷片电容：一条腿插在 <strong>2 脚（或 6 脚）同一竖列的空孔</strong>，另一条腿直接插进 <code>GND</code> 地线排孔！</li>
+       </ul>`,
+      `<strong>【3 脚挂示波器 CH1 探头 → 开电按 AUTO → 拧电位器录视频测两端频率】</strong><span class="wire-count-pill">测 u_o1</span>
+       <ul class="step-sublist">
+         <li>在 555 <strong>下排左起第 3 个脚（3脚 Uo）</strong> 同竖列插一根短硬线露头，用示波器 <code>CH1</code> 探头小弯钩钩住它，<strong>探头黑鳄鱼夹夹在面包板 <code>GND</code> 线上</strong>；</li>
+         <li>打开 <code>+5V</code> 电源 → 按示波器右上角 <code>AUTO</code> → 按 <code>Measure</code> 选 <code>CH1 频率(Freq)</code> → 把电位器拧到一头记下最高频（约 <code>680Hz</code>），边录视频边拧到另一头记下最低频（约 <code>118Hz</code>），填入下方误差计算器！</li>
+       </ul>`
+    ]
+  },
+  exp12_3: {
+    lsKey: 'agy_digilab_exp12_3_checks_v1',
+    listId: 'exp12_3CheckList',
+    progId: 'exp12_3CheckProgress',
+    steps: [
+      `<strong>【断电保留基础线，拆掉作业 2 的左边阻容】</strong><span class="wire-count-pill">省时改线法</span>
+       <ul class="step-sublist">
+         <li>先关掉实验台 <code>+5V</code> 电源！<strong>555 芯片、8脚(+5V)、4脚(+5V)、1脚(GND)、5脚的 103 电容这 4 处和作业 2 一模一样，留在板子上别拔！</strong></li>
+         <li>只拔掉作业 2 左边的：三脚电位器、1kΩ 电阻、10kΩ 电阻，以及<strong>把 2 脚和 6 脚之间的那根短接线拔掉</strong>！（104 电容先拔下来放手边马上还要用）。</li>
+       </ul>`,
+      `<strong>【把 7 脚与 6 脚用短线短接】</strong><span class="wire-count-pill">1 根短线</span>
+       <ul class="step-sublist">
+         <li>拿 1 根短导线：一头插在 555 <strong>上排左起第 2 个脚（7脚 TD）</strong> 同一竖列空孔，另一头插在紧挨着的 <strong>上排左起第 3 个脚（6脚 TH）</strong> 同一竖列空孔。</li>
+       </ul>`,
+      `<strong>【插 R1 = 22kΩ 电阻（从 +5V 到 7/6 脚）】</strong><span class="wire-count-pill">1 颗 22kΩ 电阻</span>
+       <ul class="step-sublist">
+         <li>用万用表 Ω 档确认量出一颗 <strong><code>22kΩ</code> 电阻</strong>：一条铁腿插进 <strong><code>+5V</code> 红排孔</strong>，另一条铁腿插到 <strong>7 脚（或 6 脚）同一竖列的空孔</strong>。</li>
+       </ul>`,
+      `<strong>【插 104（0.1μF）电容（从 6/7 脚到 GND）】</strong><span class="wire-count-pill">1 颗 104 电容</span>
+       <ul class="step-sublist">
+         <li>拿起刚才那颗印着 <strong><code>104</code></strong> 的瓷片电容：一条腿插在 <strong>6 脚（或 7 脚）同一竖列的另一个空孔</strong>，另一条腿插进 <strong><code>GND</code> 地线排孔</strong>。</li>
+       </ul>`,
+      `<strong>【先在空气中调好信号发生器 260Hz 方波，再接 2 脚 u_i】</strong><span class="wire-count-pill">调信号源</span>
+       <ul class="step-sublist">
+         <li>打开信号发生器：选 <strong><code>方波(Square)</code></strong> → 频率调 <strong><code>260 Hz</code></strong>（必须在 250~300Hz 之间，千万别低于 200Hz！）→ 插机器 <code>TTL/CMOS</code> 输出口（若插普通口，设幅度 <code>5Vpp</code>、偏置 <code>+2.5V</code>，保证低电平0V、高电平5V）→ <strong>按亮 <code>Output</code> 键</strong>；</li>
+         <li>信号发生器输出线的<strong>黑夹子夹面包板 <code>GND</code></strong>，<strong>红夹子夹在 555 下排左起第 2 个脚（2脚 TR非）</strong> 引出的导线上！</li>
+       </ul>`,
+      `<strong>【挂好示波器双通道探头：CH1 看 2 脚，CH2 看 3 脚】</strong><span class="wire-count-pill">双通道共地</span>
+       <ul class="step-sublist">
+         <li>把示波器 <strong><code>CH1</code> 探头弯钩</strong> 也钩在 <strong>2 脚</strong> 引出线上（与信号源红夹子钩在一起，用来看输入 <code>u_i</code>）；</li>
+         <li>把示波器 <strong><code>CH2</code> 探头弯钩</strong> 钩在 <strong>3 脚（下排左起第3脚）</strong> 引出线上（用来看输出 <code>u_o2</code>）；两个探头的<strong>黑鳄鱼夹全部夹在 <code>GND</code> 地线</strong>上！</li>
+       </ul>`,
+      `<strong>【开电按 AUTO → 切 CH2 测 +Width（理论 2.42ms）→ 录视频 & 算误差】</strong><span class="wire-count-pill">满分收官</span>
+       <ul class="step-sublist">
+         <li>打开实验台 <code>+5V</code> 电源，按示波器 <code>AUTO</code>，拧 <code>CH1 / CH2 POSITION</code> 把两条波形上下错开（每当上面 CH1 下降沿跳变，下面 CH2 立刻跳起一个宽约 2.42ms 的正脉冲！）；</li>
+         <li>按 <code>Measure</code> → <strong>信源选 <code>CH2</code></strong> → 点选 <strong><code>+Width</code>（正脉宽）</strong>，读出屏幕底部毫秒数（如 <code>2.46 ms</code>），拍好验收视频并填入下方误差计算器！</li>
+       </ul>`
+    ]
+  }
+};
+
+function renderExp11Checklist() {
+  const checked = loadExp11Checks();
+  const box = document.getElementById('exp11CheckList');
+  let html = '';
+  EXP11_STEPS.forEach((txt, idx) => {
+    const isDone = !!checked[idx];
+    html += `
+      <label class="check-item ${isDone ? 'done' : ''}">
+        <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleExp11Step(${idx}, this.checked)">
+        <div class="check-item-body"><span class="step-badge">STEP ${idx + 1}</span>${txt}</div>
+      </label>`;
+  });
+  box.innerHTML = html;
+  const doneCount = EXP11_STEPS.reduce((acc, _, i) => acc + (checked[i] ? 1 : 0), 0);
+  document.getElementById('exp11CheckProgress').textContent = `已完成 ${doneCount} / ${EXP11_STEPS.length} 步`;
+}
+
+function renderGenericChecklist(key) {
+  const cfg = EXTRA_CHECKLISTS[key];
+  if (!cfg) return;
+  let checked = [];
+  try {
+    const raw = localStorage.getItem(cfg.lsKey);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(arr)) checked = arr;
+  } catch (e) {}
+  const box = document.getElementById(cfg.listId);
+  if (!box) return;
+  let html = '';
+  cfg.steps.forEach((txt, idx) => {
+    const isDone = !!checked[idx];
+    html += `
+      <label class="check-item ${isDone ? 'done' : ''}">
+        <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleGenericStep('${key}', ${idx}, this.checked)">
+        <div class="check-item-body"><span class="step-badge">STEP ${idx + 1}</span>${txt}</div>
+      </label>`;
+  });
+  box.innerHTML = html;
+  const doneCount = cfg.steps.reduce((acc, _, i) => acc + (checked[i] ? 1 : 0), 0);
+  document.getElementById(cfg.progId).textContent = `已完成 ${doneCount} / ${cfg.steps.length} 步`;
+}
+
+function toggleGenericStep(key, idx, val) {
+  const cfg = EXTRA_CHECKLISTS[key];
+  if (!cfg) return;
+  let checked = [];
+  try {
+    const raw = localStorage.getItem(cfg.lsKey);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(arr)) checked = arr;
+  } catch (e) {}
+  checked[idx] = val;
+  try { localStorage.setItem(cfg.lsKey, JSON.stringify(checked)); } catch (e) {}
+  renderGenericChecklist(key);
+}
+
+function clearGenericChecklist(key) {
+  const cfg = EXTRA_CHECKLISTS[key];
+  if (!cfg) return;
+  try { localStorage.setItem(cfg.lsKey, JSON.stringify([])); } catch (e) {}
+  renderGenericChecklist(key);
+  showToast('已重置当前作业接线勾选进度');
+}
+
+function toggleExp11Step(idx, val) {
+  const checked = loadExp11Checks();
+  checked[idx] = val;
+  saveExp11Checks(checked);
+  renderExp11Checklist();
+}
+
+function clearExp11Checklist() {
+  saveExp11Checks([]);
+  renderExp11Checklist();
+  showToast('已重置 9 步接线勾选进度');
+}
+
+/* =========================================================================
+   7. 模块 3：555 功能验证 3 开关 + 双 LED 拟物联动 & 5 行表自动核对
+   ========================================================================= */
+const LS_KEY_555_VERIFY = 'agy_digilab_555_verify_v1';
+const state555 = {
+  K1: 0, // 4脚 RD非
+  K2: 0, // 6脚 TH
+  K3: 0, // 2脚 TR非
+  Q: 0,  // 3脚 Uo 内部锁存状态
+  verified: [true, false, false, false, false]
+};
+
+const VERIFY_ROWS_DEF = [
+  { step: '步骤 1', k1: '0', k2: 'X (任意)', k3: 'X (任意)', uo: '0 (LED1灭)', td: '导通 / 0 (LED2灭)', desc: '④=0 异步强制清零', preset: [0, 0, 0] },
+  { step: '步骤 2', k1: '1', k2: '0 (<⅔Vcc)', k3: '0 (<⅓Vcc)', uo: '1 (LED1亮)', td: '截止 / 1 (LED2亮)', desc: '②=0 低电平触发置 1', preset: [1, 0, 0] },
+  { step: '步骤 3', k1: '1', k2: '0 (<⅔Vcc)', k3: '1 (>⅓Vcc)', uo: '1 (保持亮)', td: '截止 / 1 (保持亮)', desc: '由置 1 进入保持 1 状态', preset: 'hold1' },
+  { step: '步骤 4', k1: '1', k2: '1 (>⅔Vcc)', k3: '1 (>⅓Vcc)', uo: '0 (LED1灭)', td: '导通 / 0 (LED2灭)', desc: '⑥=1 超过阈值复位为 0', preset: [1, 1, 1] },
+  { step: '步骤 5', k1: '1', k2: '0 (<⅔Vcc)', k3: '1 (>⅓Vcc)', uo: '0 (保持灭)', td: '导通 / 0 (保持灭)', desc: '由置 0 进入保持 0 状态', preset: 'hold0' }
+];
+
+function load555Verified() {
+  try {
+    const raw = localStorage.getItem(LS_KEY_555_VERIFY);
+    const arr = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(arr) && arr.length === 5) state555.verified = arr;
+  } catch (e) {}
+}
+
+function save555Verified() {
+  try { localStorage.setItem(LS_KEY_555_VERIFY, JSON.stringify(state555.verified)); } catch (e) {}
+}
+
+function evaluate555Logic() {
+  const { K1, K2, K3 } = state555;
+  let activeRowIdx = -1;
+  let msg = '';
+
+  if (K1 === 0) {
+    state555.Q = 0;
+    activeRowIdx = 0;
+    state555.verified[0] = true;
+    msg = '当前匹配【步骤 1】：④脚 RD非=0 强制清零 → ③脚 Uo=0(灭)，⑦脚放电管导通接地(灭)';
+  } else if (K2 === 0 && K3 === 0) {
+    state555.Q = 1;
+    activeRowIdx = 1;
+    state555.verified[1] = true;
+    msg = '当前匹配【步骤 2】：④=1, ⑥=0, ②=0 触发置 1 → ③脚 Uo=1(红灯亮)，⑦脚放电管截止(上拉绿灯亮)';
+  } else if (K2 === 0 && K3 === 1) {
+    if (state555.Q === 1) {
+      activeRowIdx = 2;
+      state555.verified[2] = true;
+      msg = '当前匹配【步骤 3】：④=1, ⑥=0, ②=1 保持原状态 1 → 双灯继续保持常亮！';
+    } else {
+      activeRowIdx = 4;
+      state555.verified[4] = true;
+      msg = '当前匹配【步骤 5】：④=1, ⑥=0, ②=1 保持原状态 0 → 双灯继续保持熄灭！';
+    }
+  } else if (K2 === 1 && K3 === 1) {
+    state555.Q = 0;
+    activeRowIdx = 3;
+    state555.verified[3] = true;
+    msg = '当前匹配【步骤 4】：④=1, ⑥=1(>⅔Vcc), ②=1 阈值置 0 → ③脚 Uo=0(灭)，⑦脚放电管导通(灭)';
+  } else if (K2 === 1 && K3 === 0) {
+    // K1=1, K2=1, K3=0 (非常规组合，NE555中触发端2脚低电平优先置1)
+    state555.Q = 1;
+    msg = '提示：⑥=1 且 ②=0 不在教材表 7.31 常规四态内（标准 555 中②脚低电平优先使输出置 1），请按下方 5 步顺序拨动验证！';
+  }
+
+  save555Verified();
+  render555BenchUI(activeRowIdx, msg);
+}
+
+function toggle555Switch(sw) {
+  state555[sw] = state555[sw] ? 0 : 1;
+  evaluate555Logic();
+}
+
+function apply555Preset(idx) {
+  const p = VERIFY_ROWS_DEF[idx].preset;
+  if (p === 'hold1') {
+    state555.Q = 1;
+    state555.K1 = 1; state555.K2 = 0; state555.K3 = 1;
+  } else if (p === 'hold0') {
+    state555.Q = 0;
+    state555.K1 = 1; state555.K2 = 0; state555.K3 = 1;
+  } else {
+    [state555.K1, state555.K2, state555.K3] = p;
+  }
+  evaluate555Logic();
+}
+
+function reset555Verify() {
+  state555.K1 = 0; state555.K2 = 0; state555.K3 = 0; state555.Q = 0;
+  state555.verified = [true, false, false, false, false];
+  save555Verified();
+  evaluate555Logic();
+  showToast('已重置 555 验证表进度');
+}
+
+function render555BenchUI(activeRowIdx, msg) {
+  const cfg = [
+    ['K1', state555.K1, state555.K1 ? '1 (+5V)' : '0 (0V)'],
+    ['K2', state555.K2, state555.K2 ? '1 (>⅔Vcc)' : '0 (<⅔Vcc)'],
+    ['K3', state555.K3, state555.K3 ? '1 (>⅓Vcc)' : '0 (<⅓Vcc)']
+  ];
+  cfg.forEach(([k, val, txt]) => {
+    document.getElementById('lever' + k).classList.toggle('on', val === 1);
+    document.getElementById('lever' + k).setAttribute('aria-checked', val === 1 ? 'true' : 'false');
+    document.getElementById('swUnit' + k).classList.toggle('is-high', val === 1);
+    document.getElementById('badge' + k).textContent = txt;
+  });
+
+  const isOn = state555.Q === 1;
+  document.getElementById('bulbLED1').className = 'led-bulb' + (isOn ? ' lit-red' : '');
+  document.getElementById('bulbLED2').className = 'led-bulb' + (isOn ? ' lit-green' : '');
+  document.getElementById('descLED1').textContent = isOn ? '输出 1 (高电平亮)' : '输出 0 (低电平灭)';
+  document.getElementById('descLED2').textContent = isOn ? '放电管截止 (+5V上拉亮)' : '放电管导通 (0V拉低灭)';
+  document.getElementById('banner555State').textContent = msg;
+
+  // 渲染 5 行表格
+  let rowsHtml = '';
+  VERIFY_ROWS_DEF.forEach((r, i) => {
+    const done = state555.verified[i];
+    const cls = (done ? 'verified-row ' : '') + (activeRowIdx === i ? 'active-row' : '');
+    rowsHtml += `
+      <tr class="${cls.trim()}">
+        <td><strong>${r.step}</strong></td>
+        <td><code>${r.k1}</code></td>
+        <td><code>${r.k2}</code></td>
+        <td><code>${r.k3}</code></td>
+        <td><strong>${r.uo}</strong></td>
+        <td><strong>${r.td}</strong></td>
+        <td>${r.desc}</td>
+        <td>
+          <span style="margin-right:6px; font-weight:800; color:${done ? '#059669' : '#94a3b8'};">${done ? '✅ 已核对' : '⬜ 待拨动'}</span>
+          <button type="button" class="btn btn-sm" style="min-height:28px; padding:2px 8px; font-size:11.5px;" onclick="apply555Preset(${i})">一键演示</button>
+        </td>
+      </tr>`;
+  });
+  document.getElementById('tbody555Verify').innerHTML = rowsHtml;
+  const cnt = state555.verified.filter(Boolean).length;
+  document.getElementById('exp12VerifyProgress').textContent = `已核对 ${cnt} / 5 步`;
+}
+
+/* =========================================================================
+   8. 模块 4：Canvas 双通道示波器仿真器 & 相对误差计算器
+   ========================================================================= */
+const scopeState = {
+  mode: 'astable', // 'astable' | 'mono'
+  r1: 0,           // 0 ~ 100 kΩ
+  uiFreq: 260      // 100 ~ 420 Hz
+};
+
+function setScopeMode(m) {
+  scopeState.mode = m;
+  document.getElementById('btnScopeAstable').classList.toggle('active', m === 'astable');
+  document.getElementById('btnScopeMono').classList.toggle('active', m === 'mono');
+  document.getElementById('panelSliderAstable').style.display = m === 'astable' ? 'block' : 'none';
+  document.getElementById('panelSliderMono').style.display = m === 'mono' ? 'block' : 'none';
+  drawOscilloscope();
+}
+
+function onR1Slide(val) {
+  scopeState.r1 = Number(val);
+  let tag = '';
+  if (scopeState.r1 === 0) tag = ' (最小阻值端 · 最快)';
+  else if (scopeState.r1 === 100) tag = ' (最大阻值端 · 最慢)';
+  document.getElementById('valR1Label').textContent = `R1 = ${scopeState.r1} kΩ${tag}`;
+  drawOscilloscope();
+}
+
+function setR1Quick(v) {
+  const sl = document.getElementById('sliderR1');
+  sl.value = v;
+  onR1Slide(v);
+}
+
+function onUiFreqSlide(val) {
+  scopeState.uiFreq = Number(val);
+  const f = scopeState.uiFreq;
+  const alertEl = document.getElementById('monoPitfallAlert');
+  if (f < 200) {
+    document.getElementById('valUiFreqLabel').textContent = `f_in = ${f} Hz（⚠️ 低于 200Hz 测不准！）`;
+    alertEl.classList.add('show');
+  } else if (f > 380) {
+    document.getElementById('valUiFreqLabel').textContent = `f_in = ${f} Hz（偏高，周期接近 2.42ms）`;
+    alertEl.classList.remove('show');
+  } else {
+    document.getElementById('valUiFreqLabel').textContent = `f_in = ${f} Hz（✅ 黄金测量区间）`;
+    alertEl.classList.remove('show');
+  }
+  drawOscilloscope();
+}
+
+function setUiFreqQuick(v) {
+  const sl = document.getElementById('sliderUiFreq');
+  sl.value = v;
+  onUiFreqSlide(v);
+}
+
+function drawOscilloscope() {
+  const canvas = document.getElementById('scopeCanvas');
+  if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = canvas.clientWidth || 800;
+  const cssH = canvas.clientHeight || 270;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // 背景与示波器标准 10x8 坐标方格 (方便方格纸描图)
+  ctx.fillStyle = '#020617';
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  const cols = 10, rows = 8;
+  const dx = cssW / cols, dy = cssH / rows;
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < cols; i++) {
+    ctx.beginPath(); ctx.moveTo(i * dx, 0); ctx.lineTo(i * dx, cssH); ctx.stroke();
+  }
+  for (let j = 1; j < rows; j++) {
+    ctx.beginPath(); ctx.moveTo(0, j * dy); ctx.lineTo(cssW, j * dy); ctx.stroke();
+  }
+  // 中心十字刻度轴
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+  ctx.beginPath();
+  ctx.moveTo(0, cssH / 2); ctx.lineTo(cssW, cssH / 2);
+  ctx.moveTo(cssW / 2, 0); ctx.lineTo(cssW / 2, cssH);
+  ctx.stroke();
+
+  if (scopeState.mode === 'astable') {
+    // 作业2：多谐振荡器 T1 = 0.7*(R1+1+10)*0.1 ms, T2 = 0.7*10*0.1 = 0.70 ms
+    const R1 = scopeState.r1;
+    const T1 = 0.7 * (R1 + 1 + 10) * 0.1; // ms
+    const T2 = 0.7 * 10 * 0.1;            // 0.70 ms
+    const T = T1 + T2;
+    const f = 1000 / T;
+    const duty = (T1 / T) * 100;
+
+    // 固定 2.0 ms/div，整屏 20 ms 直观看到 R1 增大时波形变宽！
+    const totalMs = 20.0; // 2.0 ms/div * 10 div
+    // 上半屏画 CH1: u_o1 (0~5V)，下半屏画 CH2: 电容 u_C (0~5V，含 1/3Vcc 与 2/3Vcc 虚线)
+    const yCh1Low = dy * 3.4, yCh1High = dy * 0.8;
+    const yCapZero = dy * 7.5, capScale = (dy * 3.2) / 5.0; // 5V 对应 3.2 格
+
+    // 画 1/3 Vcc (1.67V) 和 2/3 Vcc (3.33V) 阈值虚线
+    const yV13 = yCapZero - 1.67 * capScale;
+    const yV23 = yCapZero - 3.33 * capScale;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.42)';
+    ctx.beginPath(); ctx.moveTo(0, yV23); ctx.lineTo(cssW, yV23); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, yV13); ctx.lineTo(cssW, yV13); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#67e8f9';
+    ctx.font = '11px monospace';
+    ctx.fillText('2/3 Vcc (3.33V)', 8, yV23 - 4);
+    ctx.fillText('1/3 Vcc (1.67V)', 8, yV13 + 12);
+
+    // 绘制 CH1 (黄色方波 u_o1) & CH2 (青色充放电指数锯齿波 u_C)
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let px = 0; px <= cssW; px++) {
+      const t = (px / cssW) * totalMs;
+      const ph = t % T;
+      const y = ph < T1 ? yCh1High : yCh1Low;
+      if (px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let px = 0; px <= cssW; px++) {
+      const t = (px / cssW) * totalMs;
+      const ph = t % T;
+      let uC;
+      if (ph < T1) {
+        // 充电: 从 5/3 V 向 5V 指数充电，在 t=T1 时到达 10/3 V (ln2 关系: 5 - (10/3)*exp(-ln2 * ph / T1))
+        uC = 5.0 - (10.0 / 3.0) * Math.exp(-Math.LN2 * (ph / T1));
+      } else {
+        // 放电: 从 10/3 V 向 0V 指数放电，在 dt=T2 时降到 5/3 V
+        const dt = ph - T1;
+        uC = (10.0 / 3.0) * Math.exp(-Math.LN2 * (dt / T2));
+      }
+      const y = yCapZero - uC * capScale;
+      if (px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+
+    const isCompact = cssW < 460;
+    ctx.fillStyle = '#facc15';
+    ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
+    ctx.fillText(isCompact ? 'CH1: 3脚方波 u_o1' : 'CH1: 3脚输出方波 u_o1 (0V ~ 5V)', 8, 17);
+    ctx.fillStyle = '#22d3ee';
+    ctx.fillText(isCompact ? 'CH2: 电容充放电 u_C' : 'CH2: 2/6脚电容充放电波形 u_C', 8, dy * 4.28);
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'right';
+    ctx.fillText(isCompact ? '2.0ms/格' : '时基: 2.00 ms/div', cssW - 8, 17);
+    ctx.textAlign = 'left';
+
+    document.getElementById('scopeReadouts').innerHTML = `
+      <div class="readout-chip ch1"><span class="k">CH1 理论频率 Freq</span><span class="v">${f.toFixed(1)} Hz</span></div>
+      <div class="readout-chip ch1"><span class="k">CH1 理论周期 Period</span><span class="v">${T.toFixed(2)} ms</span></div>
+      <div class="readout-chip ch2"><span class="k">高电平充电 T1 / 放电 T2</span><span class="v">${T1.toFixed(2)} / ${T2.toFixed(2)} ms</span></div>
+      <div class="readout-chip"><span class="k">输出占空比 Duty</span><span class="v">${duty.toFixed(1)}%</span></div>
+    `;
+  } else {
+    // 作业3：单稳态触发器 (Tw_theory = 2.42 ms, 输入 50% 方波 u_i 频率 f_in)
+    const fin = scopeState.uiFreq;
+    const Tin = 1000 / fin;      // ms
+    const Tlow = Tin * 0.5;      // 50% 方波低电平脉宽 ms
+    const TwTheory = 2.42;       // 1.1 * 22k * 0.1uF = 2.42 ms
+    // 若 Tlow > TwTheory (即 fin < ~206.6Hz)，2脚低电平强行拖宽输出脉冲至 Tlow！
+    const actualTw = Math.max(TwTheory, Tlow);
+    const isStretched = Tlow > TwTheory;
+    const isCompact = cssW < 460;
+
+    const totalMs = 12.0; // 1.2 ms/div * 10 div
+    const yUiHigh = dy * 1.15, yUiLow = dy * 3.15;
+    const yUoHigh = dy * 5.35, yUoLow = dy * 7.35;
+    const triggerOffset = 0.8; // 第一个下降沿出现在 0.8ms 处
+
+    // CH1: 2脚输入 u_i (下降沿触发)
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    for (let px = 0; px <= cssW; px++) {
+      const t = (px / cssW) * totalMs;
+      const rel = ((t - triggerOffset) % Tin + Tin) % Tin;
+      const isLow = rel < Tlow;
+      const y = isLow ? yUiLow : yUiHigh;
+      if (px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+
+    // CH2: 3脚输出 u_o2 (下降沿触发变高电平，持续 actualTw)
+    ctx.strokeStyle = isStretched ? '#f87171' : '#22d3ee';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let px = 0; px <= cssW; px++) {
+      const t = (px / cssW) * totalMs;
+      const rel = ((t - triggerOffset) % Tin + Tin) % Tin;
+      const isHigh = rel < actualTw;
+      const y = isHigh ? yUoHigh : yUoLow;
+      if (px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+
+    // 标出第一个正脉宽 +Width 双箭头尺寸标注 (yUoHigh 下移至 5.35 格后，上方留足专属空间不与 CH2 标题重叠)
+    const xStart = (triggerOffset / totalMs) * cssW;
+    const xEnd   = ((triggerOffset + actualTw) / totalMs) * cssW;
+    const yDim   = yUoHigh - 9;
+    ctx.strokeStyle = isStretched ? '#fca5a5' : '#6ee7b7';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xStart, yUoHigh + 5); ctx.lineTo(xStart, yDim - 3);
+    ctx.moveTo(xEnd,   yUoHigh + 5); ctx.lineTo(xEnd,   yDim - 3);
+    ctx.moveTo(xStart, yDim); ctx.lineTo(xEnd, yDim);
+    ctx.stroke();
+    ctx.fillStyle = isStretched ? '#fca5a5' : '#6ee7b7';
+    ctx.font = isCompact ? 'bold 10.5px monospace' : 'bold 11.5px monospace';
+    const dimTxt = isCompact
+      ? `+Width=${actualTw.toFixed(2)}ms${isStretched ? '(失真!)' : ''}`
+      : `+Width = ${actualTw.toFixed(2)}ms${isStretched ? ' (被低电平拖宽失真!)' : ''}`;
+    ctx.fillText(dimTxt, xStart + 3, yDim - 3);
+
+    ctx.fillStyle = '#facc15';
+    ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
+    ctx.fillText(isCompact ? `CH1: u_i (${fin}Hz, 低宽${Tlow.toFixed(2)}ms)` : `CH1: 2脚触发输入 u_i (${fin}Hz, 低电平宽 ${Tlow.toFixed(2)}ms)`, 8, 17);
+    ctx.fillStyle = isStretched ? '#f87171' : '#22d3ee';
+    ctx.fillText(isCompact ? 'CH2: 3脚单稳输出 u_o2' : 'CH2: 3脚单稳态输出 u_o2 (下降沿同步触发)', 8, dy * 4.18);
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'right';
+    ctx.fillText(isCompact ? '1.2ms/格' : '时基: 1.20 ms/div', cssW - 8, 17);
+    ctx.textAlign = 'left';
+
+    document.getElementById('scopeReadouts').innerHTML = `
+      <div class="readout-chip ch1"><span class="k">CH1 输入频率 / 周期</span><span class="v">${fin} Hz / ${Tin.toFixed(2)}ms</span></div>
+      <div class="readout-chip ch1"><span class="k">CH1 低电平宽度 T_low</span><span class="v" style="color:${isStretched ? '#f87171' : '#facc15'}">${Tlow.toFixed(2)} ms</span></div>
+      <div class="readout-chip ch2"><span class="k">CH2 +Width 实显正脉宽</span><span class="v" style="color:${isStretched ? '#f87171' : '#22d3ee'}">${actualTw.toFixed(2)} ms</span></div>
+      <div class="readout-chip"><span class="k">理论脉宽 Tw = 1.1R1C</span><span class="v">2.42 ms</span></div>
+    `;
+  }
+}
+
+/* =========================================================================
+   9. 相对误差自动计算器 & 模块 5 实验报告一键抄写区实时联动
+   ========================================================================= */
+const LS_KEY_MEASURED = 'agy_digilab_measured_v1';
+
+function loadMeasuredData() {
+  try {
+    const raw = localStorage.getItem(LS_KEY_MEASURED);
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    if (obj.fmax) document.getElementById('inpFmax').value = obj.fmax;
+    if (obj.fmin) document.getElementById('inpFmin').value = obj.fmin;
+    if (obj.tw)   document.getElementById('inpTw').value   = obj.tw;
+  } catch (e) {}
+}
+
+function updateErrorCalc() {
+  const vFmax = parseFloat(document.getElementById('inpFmax').value);
+  const vFmin = parseFloat(document.getElementById('inpFmin').value);
+  const vTw   = parseFloat(document.getElementById('inpTw').value);
+
+  try {
+    localStorage.setItem(LS_KEY_MEASURED, JSON.stringify({
+      fmax: isNaN(vFmax) ? '' : vFmax,
+      fmin: isNaN(vFmin) ? '' : vFmin,
+      tw:   isNaN(vTw)   ? '' : vTw
+    }));
+  } catch (e) {}
+
+  const calcOne = (val, theory, unit, elId) => {
+    const el = document.getElementById(elId);
+    if (isNaN(val) || val <= 0) {
+      el.className = 'calc-res';
+      el.textContent = '等待输入示波器实测数值…';
+      return null;
+    }
+    const err = Math.abs(val - theory) / theory * 100;
+    el.className = 'calc-res ' + (err <= 15 ? 'good' : 'warn');
+    el.textContent = `相对误差 = |${val} - ${theory}| / ${theory} × 100% = ${err.toFixed(2)}%`;
+    return { val, err: err.toFixed(2) };
+  };
+
+  const r1 = calcOne(vFmax, 680.27, 'Hz', 'resFmax');
+  const r2 = calcOne(vFmin, 118.06, 'Hz', 'resFmin');
+  const r3 = calcOne(vTw,   2.42,   'ms', 'resTw');
+
+  renderReportTemplates(r1, r2, r3);
+}
+
+function fillDemoMeasuredData() {
+  document.getElementById('inpFmax').value = '664';
+  document.getElementById('inpFmin').value = '115.2';
+  document.getElementById('inpTw').value   = '2.48';
+  updateErrorCalc();
+  showToast('✨ 已填入一组典型实验室实测数据，报告区已同步更新！');
+}
+
+function renderReportTemplates(r1, r2, r3) {
+  // 1. 24进制原理
+  document.getElementById('rep24').textContent =
+`【二十四进制简易数字计时电路工作原理】
+本电路采用“同步级联 + 异步清零法”构成 24 进制计数器（计数循环范围 00～23）：
+1. 同步级联：个位选用同步十进制计数器 74LS160，十位选用同步二进制计数器 74LS161。两片芯片的时钟端 CP（2脚）并联接同一脉冲信号源，预置数端 A、B、C、D（3～6脚）接地，置数控制端 LD非（9脚）接 +5V。个位 74LS160 的使能端 EP（7脚）、ET（10脚）接 +5V 持续计数；其进位输出端 RCO（15脚）接至十位 74LS161 的 EP（7脚）与 ET（10脚），实现逢十同步进位。
+2. 译码显示：两片计数器的输出端 QA、QB、QC、QD（14、13、12、11脚）分别接两组 CD4511 译码器输入端 A、B、C、D，驱动双七段数码管显示十位与个位数字。
+3. 异步清零：当电路从 23 计入第 24 个脉冲上升沿时，电路短暂出现瞬态“24”（十位 QB=1，个位 QC=1）。将十位 74LS161 的 QB（13脚）与个位 74LS160 的 QC（12脚）接入二输入与非门 74LS00 的 1、2 脚，此时与非门输出端（3脚）立即变为低电平“0”，送至两片计数器的异步清零端 RD非（1脚），使两片计数器瞬间异步清零回到“00”，从而完成 00→01→…→23→00 的二十四进制循环计时。`;
+
+  // 2. 30进制原理
+  document.getElementById('rep30').textContent =
+`【三十进制秒计时电路工作原理】
+三十进制计时器（计数循环范围 00～29）在二十四进制电路基础上仅需改动 1 根清零反馈线：
+1. 级联与译码部分保持不变：个位 74LS160 满十产生进位信号 RCO（15脚）驱动十位 74LS161 的 EP、ET 同步进位。
+2. 异步清零条件：当电路由“29”计入第 30 个时钟脉冲时，产生过渡瞬态“30”，此时十位为 3（8421 BCD 码为 0011，即十位 QB=1 且 QA=1），个位为 0（0000）。因此将十位 74LS161 的 QB（13脚）和 QA（14脚）接入与非门 74LS00 的两个输入端（1、2脚），输出端（3脚）接两片计数器的异步清零端 RD非（1脚）。一旦计至“30”瞬态，74LS00 立即输出低电平“0”将两片计数器同时异步复位为“00”，实现 00～29 的三十进制循环计时。`;
+
+  // 3. 555 功能验证表
+  document.getElementById('rep555Table').textContent =
+`【实验十二（1）：555 集成定时器功能验证记录表】
+电路连接：8脚接 +5V，1脚接 GND，5脚悬空；4脚(RD非)、6脚(TH)、2脚(TR非)分别接逻辑开关 K1、K2、K3；3脚(Uo)接 LED1，7脚(TD)经 10kΩ 上拉电阻接 +5V 并接 LED2。
+
+步骤 | ④脚 RD非(K1) | ⑥脚 TH(K2) | ②脚 TR非(K3) | ③脚 Uo(LED1) | ⑦脚 TD(LED2) | 逻辑功能说明
+-----+--------------+------------+--------------+--------------+--------------+----------------
+  1  |      0       |     0/1    |     0/1      |   0 (灯灭)   |  导通 (0/灭) | 异步强制清零
+  2  |      1       |      0     |      0       |   1 (灯亮)   |  截止 (1/亮) | 低电平触发置 1
+  3  |      1       |      0     |      1       |   1 (灯亮)   |  截止 (1/亮) | 保持原状态 1
+  4  |      1       |      1     |      1       |   0 (灯灭)   |  导通 (0/灭) | 超过阈值置 0
+  5  |      1       |      0     |      1       |   0 (灯灭)   |  导通 (0/灭) | 保持原状态 0
+
+实验结论：实测状态与 555 定时器理论功能表完全一致。④脚为低电平有效异步复位端；当④=1时，②<1/3Vcc 触发置 1，⑥>2/3Vcc 且 ②>1/3Vcc 时复位为 0，当 ⑥<2/3Vcc 且 ②>1/3Vcc 时电路保持原状态不变。`;
+
+  // 4. 多谐与单稳理论计算及误差分析
+  const fmaxVal = r1 ? `${r1.val} Hz` : '______ Hz';
+  const fmaxErr = r1 ? `${r1.err}%`   : '_____%';
+  const fminVal = r2 ? `${r2.val} Hz` : '______ Hz';
+  const fminErr = r2 ? `${r2.err}%`   : '_____%';
+  const twVal   = r3 ? `${r3.val} ms` : '______ ms';
+  const twErr   = r3 ? `${r3.err}%`   : '_____%';
+
+  document.getElementById('rep555Calc').textContent =
+`【实验十二（2）&（3）：理论计算与实验结果误差分析】
+
+一、555 多谐振荡器（图 7.37，R1=0～100kΩ，R2=1kΩ，R3=10kΩ，C=0.1μF）
+1. 理论计算：
+   振荡周期公式：T ≈ 0.7 × (R1 + R2 + 2R3) × C，振荡频率 f = 1 / T。
+   • 当电位器 R1 = 0 Ω 时：
+     T_min ≈ 0.7 × (0 + 1 + 2×10) kΩ × 0.1 μF = 1.47 ms，理论最高频率 f_max = 1 / 1.47ms ≈ 680.27 Hz（约 680 Hz）。
+   • 当电位器 R1 = 100 kΩ 时：
+     T_max ≈ 0.7 × (100 + 1 + 2×10) kΩ × 0.1 μF = 8.47 ms，理论最低频率 f_min = 1 / 8.47ms ≈ 118.06 Hz（约 118 Hz）。
+2. 实测数据与相对误差：
+   • R1 = 0 Ω 时：示波器实测频率 f_max实 = ${fmaxVal}，相对误差 δ1 = |${r1 ? r1.val : 'f_max实'} - 680.27| / 680.27 × 100% = ${fmaxErr}；
+   • R1 = 100 kΩ 时：示波器实测频率 f_min实 = ${fminVal}，相对误差 δ2 = |${r2 ? r2.val : 'f_min实'} - 118.06| / 118.06 × 100% = ${fminErr}。
+
+二、555 单稳态触发器（图 7.38，R1=22kΩ，C=0.1μF）
+1. 理论计算：
+   输出正脉冲宽度：Tw ≈ 1.1 × R1 × C = 1.1 × 22 kΩ × 0.1 μF = 2.42 ms。
+2. 实测数据与相对误差（输入 250～300Hz 方波触发信号 u_i）：
+   • 示波器 CH2 +Width 实测输出脉宽 Tw_实 = ${twVal}；
+   • 相对误差 δ3 = |${r3 ? r3.val : 'Tw_实'} - 2.42| / 2.42 × 100% = ${twErr}。
+
+三、误差原因分析：
+1. 阻容元件标称公差：实验所用 104（0.1μF）瓷片电容及 100kΩ 电位器存在 ±5%～±15% 的制造容差，实际电容量与标称值存在偏差是造成理论值与实测值差异的主要原因；
+2. 近似系数误差：理论公式中系数 0.7（实为 ln2 ≈ 0.693）与 1.1（实为 ln3 ≈ 1.0986）采用了工程近似，且未计及电源电压波动、芯片内部比较器偏置及面包板接触寄生电容的影响。整体波形规律及参数范围与理论分析相符。`;
+}
+
+function copyReportBlock(id) {
+  const txt = document.getElementById(id).textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      showToast('📋 已成功复制整段内容，可直接粘贴到报告！');
+    }).catch(() => fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+}
+
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('📋 已成功复制整段内容！');
+  } catch (e) {
+    showToast('请长按文本手动选择复制');
+  }
+  document.body.removeChild(ta);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* =========================================================================
+   10. 页面初始化与事件绑定
+   ========================================================================= */
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeDiagramModal();
+});
+
+window.addEventListener('resize', () => {
+  drawOscilloscope();
+});
+
+// 顶部导航高亮联动
+document.querySelectorAll('.nav-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  });
+});
+
+(function initApp() {
+  renderChipFinder();
+  renderComponentGuideSVGs();
+
+  renderCircuitPanel('exp11');
+  renderCircuitPanel('exp12_1');
+  renderCircuitPanel('exp12_2');
+  renderCircuitPanel('exp12_3');
+
+  renderCounterDisplay(0, false);
+  renderExp11Checklist();
+  renderGenericChecklist('exp12_1');
+  renderGenericChecklist('exp12_2');
+  renderGenericChecklist('exp12_3');
+
+  load555Verified();
+  evaluate555Logic();
+
+  drawOscilloscope();
+
+  loadMeasuredData();
+  updateErrorCalc();
+})();
+</script>
+</body>
+</html>
